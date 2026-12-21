@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+
+# Reports and archives
+*.zip
+vibecode-doctor-report.md
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

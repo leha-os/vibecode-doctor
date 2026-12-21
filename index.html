@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<!--
+  VibeCode Doctor by LEHA
+  Copyright (c) 2026 LEHA
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Offline code quality scanner for vibe-coded projects. Detect duplicate code, dead files, broken imports and security risks directly in your browser.">
+<meta name="author" content="LEHA">
+<title>VibeCode Doctor by LEHA - Code Quality Analysis</title>
+<style>
+:root{--bg:#08090b;--panel:#101114;--panel2:#15171b;--line:rgba(255,255,255,.08);--line-gold:rgba(198,161,91,.28);--txt:#ece8df;--mut:#9b968b;--acc:#c6a15b;--acc2:#9db4c0;--red:#e08a94;--amb:#d9b36a;--grn:#7fc8a9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55;color:var(--txt);
+ background:radial-gradient(900px 420px at 85% -10%,rgba(198,161,91,.10),transparent 60%),radial-gradient(700px 420px at -10% 0,rgba(120,140,160,.08),transparent 55%),var(--bg)}
+header{position:sticky;top:0;z-index:9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(8,9,11,.82);border-bottom:1px solid var(--line);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;gap:14px;align-items:center;min-width:0}
+h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.02em;white-space:nowrap}
+h1 .gold{color:var(--acc);font-weight:600}
+h1 .by{font-size:10px;font-weight:600;letter-spacing:.32em;color:var(--mut);vertical-align:3px;margin-left:4px}
+.sub{color:var(--mut);font-size:12.5px;margin-top:3px;letter-spacing:.01em}
+main{max-width:1120px;margin:0 auto;padding:30px 22px 44px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:.01em;cursor:pointer;border:1px solid transparent;background:linear-gradient(180deg,#d3b578,#b8934f);color:#1a1407;transition:.18s}
+button:hover,.btn:hover{filter:brightness(1.06)}
+button.ghost,.btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--txt)}
+button.ghost:hover,.btn.ghost:hover{border-color:var(--line-gold)}
+button:disabled{opacity:.38;cursor:default;filter:none}
+#drop{border:1px dashed var(--line-gold);border-radius:20px;padding:52px 24px;text-align:center;cursor:pointer;transition:.2s;
+ background:radial-gradient(600px 220px at 50% 0,rgba(198,161,91,.07),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.008))}
+#drop.over{border-color:var(--acc);background:rgba(198,161,91,.06)}
+#drop b{font-size:21px;font-weight:650;letter-spacing:-.015em}
+#drop p{color:var(--mut);margin:9px 0 0;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center}
+.chk{font-size:13px;color:var(--mut);display:flex;gap:7px;align-items:center}
+input[type=number],input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:13.5px;outline:none}
+input:focus{border-color:var(--line-gold)}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+#status{display:none;margin:16px 0;padding:13px 16px;border:1px solid var(--line);border-left:2px solid var(--acc);border-radius:12px;background:var(--panel);font-size:13.5px}
+#bar{height:4px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;display:none;margin:16px 0}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8934f,#d3b578);transition:width .2s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:20px 0}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:16px;padding:18px}
+.num{font-size:27px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.lab{color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-top:7px;line-height:1.5}
+.red{color:var(--red)}.amb{color:var(--amb)}.grn{color:var(--grn)}.cyn{color:var(--acc2)}
+.health{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.gauge{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none}
+.gauge div{width:90px;height:90px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
+.gauge b{font-size:29px;font-weight:650;display:block;line-height:1;letter-spacing:-.02em}
+.gauge span{font-size:10.5px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.barline{height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin-top:9px}
+.barline i{display:block;height:100%;background:linear-gradient(90deg,#b8934f,#d3b578)}
+section{background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.006));border:1px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
+section>h2{font-size:14.5px;font-weight:650;letter-spacing:.005em;margin:0;padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+section>h2 span{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}
+.body{padding:0 20px 14px;display:none}section.open .body{display:block}
+.item{border-top:1px solid var(--line);padding:12px 0;font-size:13.5px;line-height:1.6}
+.loc{color:#a9c2d4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
+pre{background:#0a0b0d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.6;color:#cfd3da;max-height:140px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-right:7px;vertical-align:1px}
+.badge.hi{background:rgba(224,138,148,.10);color:#eda7ae;border-color:rgba(224,138,148,.28)}
+.badge.mid{background:rgba(217,179,106,.10);color:#e3c384;border-color:rgba(217,179,106,.28)}
+.badge.lo{background:rgba(127,200,169,.10);color:#9ad4ba;border-color:rgba(127,200,169,.26)}
+.empty{color:var(--mut);font-size:13px;padding:8px 0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;margin:16px 0;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.tab{display:flex;align-items:center;justify-content:center;height:38px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--mut);cursor:pointer;font-size:13px;font-weight:550;white-space:nowrap;transition:.16s}
+.tab.on{background:linear-gradient(180deg,#d3b578,#b8934f);color:#1a1407;font-weight:650}
+#btnPromptHi,#btnPromptAll{min-height:46px;border-radius:12px;font-size:13.5px}
+.langbar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.05);margin:11px 0}
+.langbar i{display:block;height:100%}
+.chip{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:8px;margin:0 6px 6px 0;font-size:12.5px;background:rgba(255,255,255,.025)}
+.chip b{color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+small{color:var(--mut)}
+footer{text-align:center;color:#6f6a5f;font-size:11px;font-weight:600;letter-spacing:.28em;padding:30px 0 4px}
+@media(max-width:640px){
+ main{padding:18px 14px 36px}
+ header{padding:16px 14px 14px;gap:14px}
+ .logo{gap:12px}.logo svg{width:40px;height:40px;flex:none}
+ h1{font-size:17.5px}.sub{font-size:12px;line-height:1.5}
+ header .row{width:100%;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin:0}
+ header .row button{min-height:44px;padding:8px 6px;font-size:12.5px;line-height:1.3;text-align:center}
+ #drop{padding:36px 18px;border-radius:18px}#drop b{font-size:19px;line-height:1.35}
+ .row{gap:9px}
+ .row .btn{flex:1;min-height:48px;font-size:14px}
+ .kpis{grid-template-columns:1fr 1fr;gap:10px}.card{padding:15px}.num{font-size:23px}
+ .health{gap:16px}.gauge{width:96px;height:96px}.gauge div{width:76px;height:76px}.gauge b{font-size:25px}
+ section{border-radius:15px}section>h2{padding:15px 16px;font-size:14px}.body{padding:0 16px 12px}
+ .tab{height:40px;font-size:12.5px;padding:0 2px}
+ #btnPromptHi,#btnPromptAll{flex:1 1 100%;min-height:50px}
+ input[type=search]{width:100%;min-height:46px}
+ pre{font-size:11px}
+ footer{line-height:1.9;letter-spacing:.22em}
+}
+
+button:disabled{background:rgba(255,255,255,.03)!important;color:#7d786c!important;border:1px solid var(--line)!important;opacity:1;cursor:default;filter:none}
+.btn{text-align:center;white-space:nowrap}
+.controls .chk input[type=number]{width:56px!important;height:40px;text-align:center;padding:8px 6px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1px solid rgba(255,255,255,.22);border-radius:5px;background:var(--panel);display:grid;place-content:center;cursor:pointer;flex:none}
+input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+input[type=checkbox]:checked:after{content:"\2713";font-size:12px;font-weight:800;color:#1a1407;line-height:1}
+main{display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+footer{margin-top:auto}
+@media(max-width:640px){
+ .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+ .controls .btn{width:100%;min-height:50px;font-size:14px;padding:10px 8px}
+ .controls .chk{font-size:13px}
+ .controls .chk:nth-of-type(1){justify-self:start}
+ .controls .chk:nth-of-type(2){justify-self:end}
+ #hist{grid-column:1/-1}
+ #drop p{font-size:12.5px;line-height:1.6;padding:0 6px}
+ .sub{font-size:11.5px}
+ main{min-height:calc(100dvh - 190px)}
+}
+@media print{header,#drop,.row{display:none}body{background:#fff;color:#111}}
+</style></head><body>
+<header><div class="logo"><svg width="44" height="44" viewBox="0 0 42 42" aria-label="VibeCode Doctor"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9be85"/><stop offset="1" stop-color="#a9853f"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="#101114" stroke="rgba(198,161,91,.35)"/><path d="M10 11 L21 31 L32 11" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 21 H18 L20 17.5 L22.5 24 L24 21 H27.5" fill="none" stroke="#eef1f8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>VibeCode <span class="gold">Doctor</span><span class="by">BY LEHA</span></h1><div class="sub">Code quality analysis · Duplication, dead code and technical risk</div></div></div>
+<div class="row" style="margin:0"><button class="ghost" id="btnSample">View sample</button><button class="ghost" id="btnCopy" disabled>Copy analysis</button><button id="btnExport" disabled>Export report</button></div></header>
+<main>
+<div id="drop"><b>Drop a project folder or .zip file</b><p>Runs entirely on your device · Source code never leaves your machine</p></div>
+<div class="row controls"><label for="zipPicker" class="btn">Choose ZIP file</label><label for="picker" class="btn ghost">Choose folder</label>
+<label class="chk">Duplication threshold <input type="number" id="minLines" value="6" min="3" max="30" style="width:58px"> lines</label>
+<label class="chk"><input type="checkbox" id="incJson"> Include .json</label>
+<span id="hist" class="chk"></span></div>
+<input type="file" id="picker" webkitdirectory multiple hidden><input type="file" id="zipPicker" hidden>
+<div id="status"></div><div id="bar"><i></i></div><div id="out"></div>
+<footer>© 2026 LEHA · VIBECODE DOCTOR</footer></main>
+<script>
+/* ------------------------------------------------------------------
+ * DOM helpers and application state
+ * ------------------------------------------------------------------ */
+const $=s=>document.querySelector(s);
+const IGNORE=new Set(['node_modules','dist','build','.git','.next','vendor','coverage','out','.cache','tmp','__pycache__']);
+const EXT=new Set(['js','ts','jsx','tsx','mjs','cjs','html','htm','xhtml','css','scss','sass','less','php','py','vue','svelte','gs','ejs','hbs','asp','aspx','jsp','erb','rb','go','java','kt','kts','swift','dart','cs','cpp','c','h','sql','sh','ps1','bat','xml','yaml','yml','toml','ini','txt','md']);
+let R=null;
+const drop=$('#drop'),picker=$('#picker'),zipPicker=$('#zipPicker');
+drop.onclick=()=>zipPicker.click();
+const status=(t,err)=>{const el=$('#status');el.style.display='block';el.style.color=err?'#fda4af':'var(--txt)';el.textContent=t};
+zipPicker.onchange=async()=>{const f=zipPicker.files[0];zipPicker.value='';if(!f)return;
+  if(!/\.zip$/i.test(f.name)){status('Selected file is not a .zip: '+f.name,true);return}
+  status('Reading '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB)...');
+  try{const list=await unzip(f);if(!list.length)return;status('Extracted '+list.length+' files. Analyzing...');await scan(list)}
+  catch(e){status('Could not process ZIP file: '+e.message,true)}};
+picker.onchange=async()=>{const fs=[...picker.files];picker.value='';if(!fs.length)return;status('Analyzing '+fs.length+' files...');try{await scan(fs.map(f=>({file:f,path:f.webkitRelativePath||f.name})))}catch(e){status('Analysis error: '+e.message,true)}};
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',async ev=>{const z=[...ev.dataTransfer.files].find(f=>/\.zip$/i.test(f.name));if(z)return scan(await unzip(z));
+ const files=[];for(const it of [...ev.dataTransfer.items].filter(i=>i.kind==='file')){const en=it.webkitGetAsEntry&&it.webkitGetAsEntry();if(en)await walk(en,'',files);else{const f=it.getAsFile();if(f)files.push({file:f,path:f.name})}}scan(files)});
+function walk(en,pre,out){return new Promise(res=>{if(en.isFile)en.file(f=>{out.push({file:f,path:pre+en.name});res()});
+ else if(en.isDirectory){if(IGNORE.has(en.name))return res();const rd=en.createReader(),all=[];(function read(){rd.readEntries(async es=>{if(!es.length){for(const e of all)await walk(e,pre+en.name+'/',out);res()}else{all.push(...es);read()}})})()}else res()})}
+/* ------------------------------------------------------------------
+ * ZIP archive extraction (stored and deflate entries, nested archives)
+ * ------------------------------------------------------------------ */
+async function unzip(file){const buf=await file.arrayBuffer(),dv=new DataView(buf),u8=new Uint8Array(buf);let eocd=-1;
+ for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--)if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+ if(eocd<0){status('Unable to read the ZIP structure. The file may be corrupted or not a standard ZIP archive.',true);return[]}const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
+ const out=[],dec=new TextDecoder();
+ if(typeof DecompressionStream==='undefined'){status('This browser does not support in-browser ZIP decompression. Please use a recent version of Chrome or Edge.',true);return[]}
+ for(let n=0;n<count;n++){if(n%50===0)status('Extracting ZIP archive... '+n+'/'+count);if(dv.getUint32(off,true)!==0x02014b50)break;
+  const method=dv.getUint16(off+10,true),cs=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true);
+  const name=dec.decode(u8.slice(off+46,off+46+nl)).replace(/\\/g,'/');off+=46+nl+el+cl;
+  if(name.endsWith('/')||name.includes('__MACOSX'))continue;
+  const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),comp=u8.slice(ds,ds+cs);let blob;
+  if(method===0)blob=new Blob([comp]);else if(method===8){try{blob=await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}catch(e){continue}}else continue;
+  if(/\.zip$/i.test(name)){try{const inner=await unzip(blob);inner.forEach(x=>out.push({file:x.file,path:name.replace(/\.zip$/i,'')+'/'+x.path}))}catch(e){}}else out.push({file:blob,path:name})}
+ if(!out.length)status('No files could be extracted. The archive may be password-protected, or this browser cannot decompress it. Try Chrome.',true);return out}
+const ext=p=>(p.split('.').pop()||'').toLowerCase(),base=p=>p.split('/').pop();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)+'_'+s.length}
+function norm(l){let s=l.trim();if(s.startsWith('//'))return'';s=s.replace(/\/\*.*?\*\//g,'').replace(/\s+/g,' ');if(/^[\{\}\(\)\[\];,]+$/.test(s))return'';return s}
+
+/* ------------------------------------------------------------------
+ * Input handling: folder picker, ZIP picker and drag-and-drop
+ * ------------------------------------------------------------------ */
+async function scan(list){
+ const all=list.map(x=>({path:x.path,size:x.file.size||0}));
+ const picked=list.filter(({file,path})=>!path.split('/').some(p=>IGNORE.has(p))&&file.size<=6*1024*1024&&(EXT.has(ext(path))||($('#incJson').checked&&ext(path)==='json')||base(path)==='package.json'||base(path).startsWith('.env')));
+ if(!picked.length){const cnt={};list.forEach(x=>{const e=ext(x.path)||'(no extension)';cnt[e]=(cnt[e]||0)+1});
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([e,n])=>'.'+e+': '+n).join(' · ');
+  status('Extracted '+list.length+' files, but no supported source code was found. Archive contents: '+top+'. If the source lives inside node_modules/dist, archive the project root instead.',true);return}
+ $('#bar').style.display='block';const files=[];
+ for(let i=0;i<picked.length;i++){const t=await picked[i].file.text();files.push({path:picked[i].path,text:t,lines:t.split(/\r?\n/)});$('#bar i').style.width=Math.round((i+1)/picked.length*100)+'%';if(i%40===0)await new Promise(r=>setTimeout(r))}
+ R=analyze(files,all,list);$('#bar').style.display='none';render(R);status('Analysis complete: '+R.files+' files · Score '+R.score+'/100 · Duplication '+R.pct+'%');
+ $('#btnExport').disabled=$('#btnCopy').disabled=false;
+ let prev=null;try{prev=JSON.parse(localStorage.getItem('vcd_last')||'null')}catch(e){}
+ $('#hist').textContent=prev?('Previous scan: duplication '+prev.pct+'% · score '+prev.score+' -> now '+R.pct+'% · score '+R.score):'';
+ try{localStorage.setItem('vcd_last',JSON.stringify({pct:R.pct,score:R.score,at:Date.now()}))}catch(e){}
+}
+
+/* ------------------------------------------------------------------
+ * Static analysis engine
+ * ------------------------------------------------------------------ */
+function analyze(files,all,rawList){
+ const minL=Math.max(3,parseInt($('#minLines').value)||6);
+ const totalLines=files.reduce((a,f)=>a+f.lines.length,0);
+ const allText=files.map(f=>f.path+'\n'+f.text).join('\n');
+ // Duplicate block detection
+ const map=new Map();
+ for(const f of files){const nm=[];f.lines.forEach((l,i)=>{const t=norm(l);if(t)nm.push({t,line:i+1})});f._nm=nm;
+  for(let i=0;i+minL<=nm.length;i++){const k=hash(nm.slice(i,i+minL).map(x=>x.t).join('\n'));if(!map.has(k))map.set(k,[]);map.get(k).push({path:f.path,start:nm[i].line,end:nm[i+minL-1].line})}}
+ const dup=[];const seenK=new Set();
+ for(const occs of map.values()){const u=[],sl=new Set();for(const o of occs){const k=o.path+':'+o.start;if(!sl.has(k)){sl.add(k);u.push(o)}}
+  if(u.length<2)continue;const key=u.map(o=>o.path+':'+o.start).sort().join('|');if(seenK.has(key))continue;
+  if(dup.some(g=>g.occs.length===u.length&&g.occs.every((o,i)=>o.path===u[i].path&&Math.abs(o.start-u[i].start)<=minL)))continue;
+  seenK.add(key);const f0=files.find(f=>f.path===u[0].path);dup.push({occs:u,size:minL,preview:f0.lines.slice(u[0].start-1,u[0].start+2).join('\n')})}
+ dup.sort((a,b)=>b.occs.length-a.occs.length);
+ const dupLines=dup.reduce((a,g)=>a+g.size*(g.occs.length-1),0);
+ // Unreferenced, identical and oversized files
+ const ENTRY=/^(index|main|app|server|background|content|popup|options|vite\.config|webpack\.config)\./i;
+ const dead=files.filter(f=>{const b=base(f.path);if(ENTRY.test(b)||!['js','ts','jsx','tsx','css','scss','vue'].includes(ext(f.path)))return false;
+  return allText.split(b.replace(/\.[^.]+$/,'')).length-1<=1}).map(f=>({path:f.path,lines:f.lines.length}));
+ const fh=new Map();for(const f of files){const h=hash(f.text.replace(/\s+/g,''));if(!fh.has(h))fh.set(h,[]);fh.get(h).push(f.path)}
+ const same=[...fh.values()].filter(v=>v.length>1);
+ const big=files.filter(f=>f.lines.length>800).map(f=>({path:f.path,lines:f.lines.length})).sort((a,b)=>b.lines-a.lines);
+ const longLines=[];for(const f of files)f.lines.forEach((l,i)=>{if(l.length>220)longLines.push({path:f.path,line:i+1,len:l.length})});
+ // CSS
+ const sel=new Map(),cssClasses=new Set();let important=0;const zidx=[];
+ for(const f of files.filter(f=>['css','scss'].includes(ext(f.path))))f.lines.forEach((l,i)=>{
+  const m=l.match(/^\s*([.#][\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+)*)\s*\{/);if(m){const s=m[1].trim();if(!sel.has(s))sel.set(s,[]);sel.get(s).push({path:f.path,line:i+1});
+   (s.match(/\.[\w-]+/g)||[]).forEach(c=>cssClasses.add(c.slice(1)))}
+  if(l.includes('!important'))important++;const z=l.match(/z-index\s*:\s*(\d{3,})/);if(z)zidx.push({path:f.path,line:i+1,val:z[1]})});
+ const cssDup=[...sel.entries()].filter(([,v])=>v.length>1).map(([s,occs])=>({sel:s,occs})).sort((a,b)=>b.occs.length-a.occs.length);
+ const nonCss=files.filter(f=>!['css','scss'].includes(ext(f.path))).map(f=>f.text).join('\n');
+ const unusedCss=[...cssClasses].filter(c=>!nonCss.includes(c)).slice(0,200);
+ // Broken imports, cycles and dependencies
+ const paths=new Set(files.map(f=>f.path));const broken=[],graph=new Map(),bareImports=new Set();
+ const resolve=(from,ref)=>{const dir=from.includes('/')?from.slice(0,from.lastIndexOf('/')):'';const parts=(dir?dir.split('/'):[]).concat(ref.split('/'));const n=[];
+  for(const p of parts){if(p==='..')n.pop();else if(p!=='.'&&p)n.push(p)}const j=n.join('/');
+  const c=[j,j+'.js',j+'.ts',j+'.jsx',j+'.tsx',j+'.css',j+'.html',j+'.vue',j+'/index.js',j+'/index.ts'];
+  return c.find(x=>paths.has(x))||[...paths].find(p=>c.some(x=>p.endsWith('/'+x)))||null};
+ for(const f of files){graph.set(f.path,[]);const re=/(?:import[^'"]*from\s*|import\s*\(|require\s*\(|src=|href=)\s*['"]([^'"]+)['"]/g;let m;
+  while((m=re.exec(f.text))){const ref=m[1];if(ref.startsWith('.')){const t=resolve(f.path,ref.split('?')[0]);if(t)graph.get(f.path).push(t);else broken.push({path:f.path,ref})}
+   else if(!ref.startsWith('http')&&!ref.startsWith('/')&&!ref.startsWith('#')&&!ref.startsWith('data:'))bareImports.add(ref.split('/').slice(0,ref.startsWith('@')?2:1).join('/'))}}
+ const cycles=[],state=new Map(),stack=[];
+ const dfs=n=>{state.set(n,1);stack.push(n);for(const t of graph.get(n)||[]){if(state.get(t)===1){const c=stack.slice(stack.indexOf(t)).concat(t);if(cycles.length<50)cycles.push(c)}else if(!state.get(t))dfs(t)}stack.pop();state.set(n,2)};
+ for(const n of graph.keys())if(!state.get(n))dfs(n);
+ let pkg=null;const pkgFile=files.find(f=>base(f.path)==='package.json');
+ if(pkgFile)try{pkg=JSON.parse(pkgFile.text)}catch(e){}
+ const deps=pkg?Object.keys({...pkg.dependencies,...pkg.devDependencies}):[];
+ const unusedDeps=deps.filter(d=>![...bareImports].some(b=>b===d)&&!allText.includes('"'+d+'"')===false?false:![...bareImports].includes(d));
+ const missingDeps=[...bareImports].filter(b=>pkg&&!deps.includes(b)&&!['fs','path','http','https','os','crypto','util','events','stream','url','child_process'].includes(b));
+ // Duplicate functions, routes, SQL and storage keys
+ const collect=(re,fn)=>{const m=new Map();for(const f of files){let x;const r=new RegExp(re.source,'g');while((x=r.exec(f.text))){const k=fn(x);if(!k)continue;if(!m.has(k))m.set(k,[]);m.get(k).push(f.path)}}return[...m.entries()].filter(([,v])=>new Set(v).size>1).map(([k,v])=>({key:k,files:[...new Set(v)],count:v.length})).sort((a,b)=>b.count-a.count)};
+ const dupFn=collect(/(?:function\s+|const\s+|let\s+)([A-Za-z_$][\w$]*)\s*(?:=\s*(?:async\s*)?\(|\()/g,x=>x[1].length>3?x[1]:null);
+ const dupRoute=collect(/\b(?:app|router|server)\.(get|post|put|patch|delete)\s*\(\s*['"]([^'"]+)['"]/g,x=>x[1].toUpperCase()+' '+x[2]);
+ const dupSql=collect(/['"`](SELECT\s+[^'"`]{15,}|INSERT\s+INTO\s+[^'"`]{10,}|UPDATE\s+\w+\s+SET[^'"`]{10,}|DELETE\s+FROM\s+[^'"`]{10,})['"`]/gi,x=>x[1].replace(/\s+/g,' ').slice(0,90));
+ const dupKey=collect(/localStorage\.(?:getItem|setItem|removeItem)\s*\(\s*['"]([^'"]+)['"]/g,x=>x[1]);
+ const envVars=collect(/(?:process\.env|import\.meta\.env)\.([A-Z_][A-Z0-9_]*)/g,x=>x[1]);
+ // Risk patterns common in AI-generated code
+ const risks=[];const SECRET=/(api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"][^'"]{8,}['"]|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}/i;
+ const PATTERNS=[['Possible exposed credential',SECRET,'hi'],['Use of eval()',/\beval\s*\(/,'hi'],['Direct innerHTML assignment',/\.innerHTML\s*=/,'mid'],
+  ['Empty catch block',/catch\s*(\([^)]*\))?\s*\{\s*\}/,'mid'],['Leftover debugger statement',/\bdebugger\b/,'mid'],['Leftover alert() call',/\balert\s*\(/,'lo'],
+  ['Leftover console.log',/console\.(log|debug)\(/,'lo'],['TODO/FIXME',/\b(TODO|FIXME|XXX)\b/,'lo'],
+  ['Hard-coded local address',/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)/,'mid'],['Unfinished placeholder content',/(not implemented|placeholder|mock data|dummy data)/i,'mid']];
+ for(const f of files)f.lines.forEach((l,i)=>{for(const[name,re,sev]of PATTERNS)if(re.test(l)){risks.push({type:name,sev,path:f.path,line:i+1,text:l.trim().slice(0,110)});break}});
+ // HTML
+ const htmlIssues=[];const idMap=new Map();
+ for(const f of files.filter(f=>ext(f.path)==='html')){let m;const re=/\bid\s*=\s*["']([^"']+)["']/g;
+  while((m=re.exec(f.text))){if(!idMap.has(m[1]))idMap.set(m[1],[]);idMap.get(m[1]).push(f.path)}
+  const imgs=(f.text.match(/<img\b[^>]*>/gi)||[]).filter(t=>!/alt\s*=/.test(t)).length;
+  const inline=(f.text.match(/\sstyle\s*=/gi)||[]).length,handlers=(f.text.match(/\son(click|change|submit|input)\s*=/gi)||[]).length;
+  if(imgs)htmlIssues.push({path:f.path,text:imgs+' images missing alt text'});if(inline>20)htmlIssues.push({path:f.path,text:inline+' inline style'});
+  if(handlers)htmlIssues.push({path:f.path,text:handlers+' inline onclick/onchange'})}
+ const dupId=[...idMap.entries()].filter(([,v])=>v.length>1).map(([k,v])=>({key:'#'+k,files:v,count:v.length}));
+ // Project hygiene and heavy assets
+ const names=all.map(a=>a.path);
+ const hygiene=[];
+ if(names.some(p=>/(^|\/)\.env$/.test(p)))hygiene.push('A .env file is present in the archive - credential exposure risk when sharing');
+ if(names.some(p=>p.includes('node_modules/')))hygiene.push('Archive contains node_modules - remove it before archiving or sharing');
+ if(!names.some(p=>base(p)==='.gitignore'))hygiene.push('No .gitignore found');
+ if(!names.some(p=>/^readme/i.test(base(p))))hygiene.push('No README found');
+ const locks=['package-lock.json','yarn.lock','pnpm-lock.yaml','bun.lockb'].filter(l=>names.some(p=>base(p)===l));
+ if(locks.length>1)hygiene.push('Multiple lockfiles present: '+locks.join(', ')+' - dependency drift risk');
+ const heavy=all.filter(a=>a.size>500*1024).sort((a,b)=>b.size-a.size).slice(0,30);
+
+ const langMap={js:'JavaScript',ts:'TypeScript',jsx:'React JSX',tsx:'React TSX',html:'HTML',htm:'HTML',css:'CSS',scss:'SCSS',php:'PHP',py:'Python',vue:'Vue',svelte:'Svelte',gs:'Apps Script',sql:'SQL',dart:'Dart',java:'Java',go:'Go',rb:'Ruby',cs:'C#',kt:'Kotlin',swift:'Swift'};
+ const langLines={};for(const f of files){const L=langMap[ext(f.path)];if(L)langLines[L]=(langLines[L]||0)+f.lines.length}
+ const langs=Object.entries(langLines).sort((a,b)=>b[1]-a[1]).map(([name,lines])=>({name,lines,pct:totalLines?Math.round(lines/totalLines*100):0}));
+ const techStack=[];const has=re=>names.some(p=>re.test(p))||re.test(allText);
+ if(pkg){const d=deps.join(' ');[['React',/react/],['Next.js',/next/],['Vue',/vue/],['Nuxt',/nuxt/],['Angular',/angular/],['Electron',/electron/],['Express',/express/],['NestJS',/nestjs/],['Vite',/vite/],['Tailwind CSS',/tailwind/],['TypeScript',/typescript/]].forEach(([n,re])=>{if(re.test(d))techStack.push(n)})}
+ if(names.some(p=>base(p)==='composer.json'))techStack.push('PHP / Composer');
+ if(has(/wp-content|wordpress/i))techStack.push('WordPress');
+ if(names.some(p=>base(p)==='artisan'))techStack.push('Laravel');
+ if(names.some(p=>base(p)==='Dockerfile'))techStack.push('Docker');
+ if(files.some(f=>ext(f.path)==='gs'))techStack.push('Google Apps Script');
+ const testFiles=names.filter(p=>/(\.test\.|\.spec\.|__tests__|\/tests?\/)/i.test(p)).length;
+ const configs=[['ESLint',/eslint/],['Prettier',/prettier/],['TypeScript',/tsconfig/],['.env.example',/\.env\.example/],['Dockerfile',/Dockerfile/],['CI/CD',/\.github\/workflows/],['LICENSE',/^licen[cs]e/i],['CHANGELOG',/^changelog/i]].map(([n,re])=>({name:n,ok:names.some(p=>re.test(p)||re.test(base(p)))}));
+ const complex=[];
+ for(const f of files){const re=/(?:function\s+([A-Za-z_$][\w$]*)|const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>)\s*\{/g;let m;
+  while((m=re.exec(f.text))){let depth=1,i=re.lastIndex;const start=i;
+   while(i<f.text.length&&depth>0){if(f.text[i]==='{')depth++;else if(f.text[i]==='}')depth--;i++}
+   const body=f.text.slice(start,i),branches=(body.match(/\b(if|for|while|case|catch)\b|&&|\|\||\?[^.]/g)||[]).length,lines=body.split('\n').length;
+   if(branches>=12||lines>=90)complex.push({name:m[1]||m[2],path:f.path,branches,lines})}}
+ complex.sort((a,b)=>b.branches-a.branches);
+ const strMap=new Map();
+ for(const f of files){let m;const re=/['"`]([^'"`\n]{28,})['"`]/g;while((m=re.exec(f.text))){const k=m[1].trim();if(!strMap.has(k))strMap.set(k,[]);strMap.get(k).push(f.path)}}
+ const dupStr=[...strMap.entries()].filter(([,v])=>v.length>=3).map(([k,v])=>({key:k.slice(0,90),files:[...new Set(v)],count:v.length})).sort((a,b)=>b.count-a.count).slice(0,40);
+ const web=[];
+ for(const f of files.filter(f=>['html','htm'].includes(ext(f.path)))){const t=f.text;
+  if(!/<html[^>]+lang=/i.test(t))web.push({path:f.path,text:'Missing lang attribute on the html element'});
+  if(!/<title>[^<]+<\/title>/i.test(t))web.push({path:f.path,text:'Missing page title'});
+  if(!/name=["']description["']/i.test(t))web.push({path:f.path,text:'Missing meta description'});
+  if(!/name=["']viewport["']/i.test(t))web.push({path:f.path,text:'Missing meta viewport; mobile rendering may break'});
+  const lazy=(t.match(/<img\b[^>]*>/gi)||[]).filter(x=>!/loading\s*=/.test(x)).length;
+  if(lazy>5)web.push({path:f.path,text:lazy+' images without a loading attribute'});
+  const blank=(t.match(/target=["']_blank["'][^>]*>/gi)||[]).filter(x=>!/rel=/.test(x)).length;
+  if(blank)web.push({path:f.path,text:blank+' target=_blank links missing rel=noopener'});
+  if(/http:\/\/(?!localhost)/i.test(t))web.push({path:f.path,text:'Unencrypted http links present'});
+  const b64=(t.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]{5000,}/g)||[]).length;
+  if(b64)web.push({path:f.path,text:b64+' large inline base64 images'});}
+ const perf=[];
+ for(const f of files){const t=f.text;
+  if(/@import\s+url/i.test(t))perf.push({path:f.path,text:'CSS @import slows down page loading'});
+  const fc=(t.match(/\bfetch\s*\(/g)||[]).length;
+  if(fc>=5&&!/\.catch\s*\(|try\s*\{/.test(t))perf.push({path:f.path,text:fc+' fetch calls with no error handling found'});
+  const iv=(t.match(/setInterval\s*\(/g)||[]).length,cl=(t.match(/clearInterval\s*\(/g)||[]).length;
+  if(iv>cl)perf.push({path:f.path,text:iv+' setInterval calls but only '+cl+' clearInterval calls; memory leak risk'});
+  const li=(t.match(/addEventListener\s*\(/g)||[]).length;
+  if(li>=25)perf.push({path:f.path,text:li+' addEventListener calls in a single file'});}
+ const tsIssues=[];
+ const anyCount=(allText.match(/:\s*any\b|<any>|\bany\[\]/g)||[]).length;
+ const tsIgnore=(allText.match(/@ts-(ignore|nocheck|expect-error)/g)||[]).length;
+ if(anyCount)tsIssues.push({text:anyCount+' uses of the any type, defeating type checking'});
+ if(tsIgnore)tsIssues.push({text:tsIgnore+' @ts-ignore/@ts-nocheck directives'});
+
+ const pct=totalLines?Math.round(dupLines/totalLines*1000)/10:0;
+ let score=100-Math.min(35,pct*1.4)-Math.min(15,dead.length*1.5)-Math.min(15,broken.length*3)-Math.min(10,cycles.length*2)
+   -Math.min(15,risks.filter(r=>r.sev==='hi').length*5)-Math.min(8,cssDup.length*.4)-Math.min(7,big.length*1.5);
+ score=Math.max(0,Math.round(score));
+ return{files:files.length,totalLines,dup,dupLines,pct,dead,same,big,longLines,cssDup,unusedCss,important,zidx,broken,cycles,
+  unusedDeps:pkg?unusedDeps:[],missingDeps,dupFn,dupRoute,dupSql,dupKey,envVars,risks,htmlIssues,dupId,hygiene,heavy,score,langs,stack:techStack,testFiles,configs,complex,dupStr,web,perf,tsIssues};
+}
+
+/* ------------------------------------------------------------------
+ * Result rendering
+ * ------------------------------------------------------------------ */
+function section(title,count,inner,open,sev){return `<section data-sev="${sev||''}" class="${open?'open':''}"><h2 onclick="this.parentNode.classList.toggle('open')">${title}<span>${count} items</span></h2><div class="body">${inner||'<div class="empty">No issues found.</div>'}</div></section>`}
+const locs=a=>a.map(o=>`<div class="loc">${esc(o.path)}${o.line?' : line '+o.line:''}${o.start?' : line '+o.start+'-'+o.end:''}</div>`).join('');
+const kv=a=>a.slice(0,80).map(x=>`<div class="item"><span class="badge mid">x${x.count}</span><b>${esc(x.key)}</b>${x.files.map(f=>`<div class="loc">${esc(f)}</div>`).join('')}</div>`).join('');
+
+function render(r){
+ const pc=r.pct>=20?'red':r.pct>=8?'amb':'grn',sc=r.score>=80?'#34d399':r.score>=55?'#fbbf24':'#fb7185';
+ const grade=r.score>=85?'Healthy':r.score>=70?'Acceptable, room to optimize':r.score>=50?'Significant optimization needed':'Resolve before further development';
+ let h=`<div class="card health"><div class="gauge" style="background:conic-gradient(${sc} ${r.score*3.6}deg,#232938 0)"><div><div><b>${r.score}</b><span>/100</span></div></div></div>
+ <div style="flex:1;min-width:220px"><b style="font-size:18px">${grade}</b><div class="lab">Composite score based on duplication, unreferenced files, broken references, dependency cycles, security risk and code concentration. Use it to track optimization progress across scans.</div>
+ <div class="barline"><i style="width:${r.score}%"></i></div></div></div>
+ <div class="kpis">
+ <div class="card"><div class="num">${r.files}</div><div class="lab">Files analyzed · ${r.totalLines.toLocaleString()} lines</div></div>
+ <div class="card"><div class="num ${pc}">${r.pct}%</div><div class="lab">Duplication · ${r.dupLines.toLocaleString()} duplicated lines</div></div>
+ <div class="card"><div class="num ${r.dead.length?'amb':'grn'}">${r.dead.length}</div><div class="lab">Unreferenced files</div></div>
+ <div class="card"><div class="num ${r.broken.length?'red':'grn'}">${r.broken.length}</div><div class="lab">Broken source references</div></div>
+ <div class="card"><div class="num ${r.cycles.length?'amb':'grn'}">${r.cycles.length}</div><div class="lab">Dependency cycles</div></div>
+ <div class="card"><div class="num ${r.risks.some(x=>x.sev==='hi')?'red':'grn'}">${r.risks.filter(x=>x.sev==='hi').length}</div><div class="lab">Critical security risks</div></div>
+ </div>
+ <div class="row"><input type="search" id="q" placeholder="Filter by file, function, selector..." style="flex:1;min-width:200px">
+ <button id="btnPromptHi">Copy high-severity fix prompt</button><button class="ghost" id="btnPromptAll">Copy full fix prompt</button><div class="tabs" style="margin:0"><span class="tab on" data-f="">All</span><span class="tab" data-f="hi">High</span><span class="tab" data-f="mid">Medium</span><span class="tab" data-f="lo">Low</span></div></div>`;
+
+ h+=section('Duplicated code',r.dup.length,r.dup.slice(0,80).map(g=>`<div class="item"><span class="badge hi">repeated ${g.occs.length} times</span><span class="badge">>= ${g.size} lines</span>${locs(g.occs)}<pre>${esc(g.preview)}</pre></div>`).join(''),true,'hi');
+ h+=section('Technical and security risks',r.risks.length,r.risks.slice(0,120).map(x=>`<div class="item"><span class="badge ${x.sev}">${esc(x.type)}</span><span class="loc">${esc(x.path)} : line ${x.line}</span><pre>${esc(x.text)}</pre></div>`).join(''),r.risks.some(x=>x.sev==='hi'),'hi');
+ h+=section('Broken source references',r.broken.length,r.broken.slice(0,80).map(b=>`<div class="item"><span class="loc">${esc(b.path)}</span> -> <b>${esc(b.ref)}</b> does not exist</div>`).join(''),false,'hi');
+ h+=section('Unreferenced files',r.dead.length,r.dead.map(d=>`<div class="item"><span class="badge mid">verify first</span><span class="loc">${esc(d.path)}</span> · ${d.lines} lines</div>`).join(''),false,'mid');
+ h+=section('Dependency cycles',r.cycles.length,r.cycles.map(c=>`<div class="item loc">${c.map(esc).join(' -> ')}</div>`).join(''),false,'mid');
+ h+=section('Duplicate CSS selectors',r.cssDup.length,r.cssDup.slice(0,80).map(c=>`<div class="item"><span class="badge hi">${c.occs.length} times</span><b>${esc(c.sel)}</b>${locs(c.occs)}</div>`).join(''),false,'mid');
+ h+=section('Unused CSS classes and specificity',r.unusedCss.length+(r.important?1:0)+r.zidx.length,
+   (r.important?`<div class="item"><span class="badge mid">${r.important} times !important</span><small>forced priority increases maintenance complexity</small></div>`:'')+
+   r.zidx.slice(0,20).map(z=>`<div class="item"><span class="badge mid">z-index ${z.val}</span><span class="loc">${esc(z.path)} : line ${z.line}</span></div>`).join('')+
+   (r.unusedCss.length?`<div class="item"><small>Classes with no recorded usage:</small><br>${r.unusedCss.map(c=>'<span class="badge">.'+esc(c)+'</span>').join(' ')}</div>`:''),false,'lo');
+ h+=section('Duplicate function names across files',r.dupFn.length,kv(r.dupFn),false,'mid');
+ h+=section('Duplicate API routes',r.dupRoute.length,kv(r.dupRoute),false,'hi');
+ h+=section('Duplicate SQL queries',r.dupSql.length,kv(r.dupSql),false,'mid');
+ h+=section('Shared local storage keys',r.dupKey.length,kv(r.dupKey),false,'lo');
+ h+=section('Fully identical files',r.same.length,r.same.map(v=>`<div class="item">${v.map(p=>`<div class="loc">${esc(p)}</div>`).join('')}</div>`).join(''),false,'mid');
+ h+=section('Oversized files and overlong lines',r.big.length+r.longLines.length,
+   r.big.map(b=>`<div class="item"><span class="loc">${esc(b.path)}</span> · <b>${b.lines.toLocaleString()}</b> lines</div>`).join('')+
+   r.longLines.slice(0,30).map(l=>`<div class="item"><span class="badge lo">line ${l.len} chars</span><span class="loc">${esc(l.path)} : line ${l.line}</span></div>`).join(''),false,'mid');
+ h+=section('Unused or undeclared dependencies',r.unusedDeps.length+r.missingDeps.length,
+   r.unusedDeps.map(d=>`<div class="item"><span class="badge mid">no recorded usage</span><b>${esc(d)}</b></div>`).join('')+
+   r.missingDeps.map(d=>`<div class="item"><span class="badge hi">undeclared</span><b>${esc(d)}</b></div>`).join(''),false,'mid');
+ h+=section('HTML: duplicate ids, alt text and inline styles',r.dupId.length+r.htmlIssues.length,kv(r.dupId)+r.htmlIssues.map(x=>`<div class="item"><span class="loc">${esc(x.path)}</span> · ${esc(x.text)}</div>`).join(''),false,'lo');
+ h+=section('Referenced environment variables',r.envVars.length,kv(r.envVars),false,'lo');
+
+ const langColors=['#c6a15b','#8fb8c9','#a78bfa','#34d399','#fb7185','#fbbf24','#93c5fd','#f472b6'];
+ h+=section('Project overview',r.langs.length,
+  (r.stack.length?`<div class="item"><small>Detected stack</small><br>${r.stack.map(x=>`<span class="chip"><b>${esc(x)}</b></span>`).join('')}</div>`:'')+
+  `<div class="item"><small>Source distribution by language</small><div class="langbar">${r.langs.map((l,i)=>`<i style="width:${l.pct}%;background:${langColors[i%8]}"></i>`).join('')}</div>${r.langs.map((l,i)=>`<span class="chip"><b style="color:${langColors[i%8]}">●</b> ${esc(l.name)} ${l.pct}% · ${l.lines.toLocaleString()} lines</span>`).join('')}</div>`+
+  `<div class="item"><small>Test files detected: <b>${r.testFiles}</b>${r.testFiles===0?' · No automated tests detected':''}</small><br>${r.configs.map(c=>`<span class="chip">${c.ok?'✓':'—'} ${esc(c.name)}</span>`).join('')}</div>`,true,'lo');
+ h+=section('High-complexity functions',r.complex.length,r.complex.slice(0,40).map(c=>`<div class="item"><span class="badge ${c.branches>=20?'hi':'mid'}">${c.branches} branches</span><b>${esc(c.name)}()</b> · ${c.lines} lines<div class="loc">${esc(c.path)}</div></div>`).join(''),false,'mid');
+ h+=section('Repeated string literals',r.dupStr.length,kv(r.dupStr),false,'lo');
+ h+=section('Performance and runtime',r.perf.length,r.perf.map(x=>`<div class="item"><span class="loc">${esc(x.path)}</span> · ${esc(x.text)}</div>`).join(''),false,'mid');
+ h+=section('SEO, accessibility and web security',r.web.length,r.web.map(x=>`<div class="item"><span class="loc">${esc(x.path)}</span> · ${esc(x.text)}</div>`).join(''),false,'lo');
+ h+=section('TypeScript quality',r.tsIssues.length,r.tsIssues.map(x=>`<div class="item">${esc(x.text)}</div>`).join(''),false,'lo');
+ h+=section('Project structure and heavy files',r.hygiene.length+r.heavy.length,
+   r.hygiene.map(x=>`<div class="item"><span class="badge mid">note</span>${esc(x)}</div>`).join('')+
+   r.heavy.map(a=>`<div class="item"><span class="badge lo">${(a.size/1024/1024).toFixed(1)} MB</span><span class="loc">${esc(a.path)}</span></div>`).join(''),false,'lo');
+ $('#out').innerHTML=h;
+ const apply=()=>{const q=$('#q').value.toLowerCase(),f=document.querySelector('.tab.on').dataset.f;
+  document.querySelectorAll('#out section').forEach(s=>{s.style.display=(!f||s.dataset.sev===f)&&(!q||s.textContent.toLowerCase().includes(q))?'':'none'})};
+ const cp=async(btn,scope)=>{try{await navigator.clipboard.writeText(buildPrompt(R,scope))}catch(e){const ta=document.createElement('textarea');ta.value=buildPrompt(R,scope);document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}const old=btn.textContent;btn.textContent='Copied - paste it to your AI';setTimeout(()=>btn.textContent=old,2200)};
+ $('#btnPromptHi').onclick=e=>cp(e.target,'hi');$('#btnPromptAll').onclick=e=>cp(e.target,'all');
+ $('#q').oninput=apply;
+ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');apply()});
+}
+
+/**
+ * Builds a copy-ready remediation prompt for an AI coding assistant.
+ * @param {object} r Analysis result returned by analyze().
+ * @param {'hi'|'all'} scope High-severity findings only, or the full report.
+ * @returns {string} Markdown prompt.
+ */
+function buildPrompt(r,scope){
+ const hi=scope==='hi';
+ let t="# CODE QUALITY REMEDIATION REQUEST\nSource: VibeCode Doctor by LEHA\nCurrent score: "+r.score+"/100 | "+r.files+" files | "+r.totalLines+" lines | Duplication "+r.pct+"%\nScope of this pass: "+(hi?'HIGH-SEVERITY FINDINGS ONLY':'All listed findings')+"\n\n## MANDATORY RULES\n1. Fix only the items listed below. Do not rewrite logic, rename files or functions, or change UI or data structures outside this scope.\n2. Work in small groups. After each group, run the relevant build or tests and report the actual result with the exact command executed.\n3. Items marked VERIFY FIRST: prove with references that the code is unused before deleting anything. If uncertain, keep it and report back.\n4. Duplicated code: consolidate into a single source of truth and update every call site.\n5. Exposed credentials: move them to environment variables, add blank entries to .env.example, and remind me to revoke and rotate the old keys.\n6. Never claim completion without verification. Never fabricate test results.\n\n## FINDINGS TO RESOLVE\n";
+ const add=(title,arr,fn)=>{if(arr.length)t+="\n### "+title+" ("+arr.length+")\n"+arr.map(fn).join("\n")+"\n"};
+ add('High-severity security and technical risks',r.risks.filter(x=>x.sev==='hi'),x=>"- "+x.type+": "+x.path+" line "+x.line);
+ add('Broken source references',r.broken,b=>"- "+b.path+" references "+b.ref+", which does not exist");
+ add('Duplicate API routes',r.dupRoute,x=>"- "+x.key+" appears "+x.count+" times: "+x.files.join(', '));
+ add('Duplicated code to consolidate',r.dup,(g,i)=>"- Group "+(i+1)+", repeated "+g.occs.length+" times: "+g.occs.map(o=>o.path+" lines "+o.start+"-"+o.end).join(' | '));
+ if(!hi){
+  add('Medium and low severity risks',r.risks.filter(x=>x.sev!=='hi'),x=>"- "+x.type+": "+x.path+" line "+x.line);
+  add('VERIFY FIRST: unreferenced files',r.dead,d=>"- "+d.path+" ("+d.lines+" lines)");
+  add('Dependency cycles',r.cycles,c=>'- '+c.join(' -> '));
+  add('Duplicate CSS selectors',r.cssDup,c=>"- `"+c.sel+"` x"+c.occs.length+": "+c.occs.map(o=>o.path+':'+o.line).join(', '));
+  add('Duplicate function names',r.dupFn,x=>"- "+x.key+" x"+x.count+": "+x.files.join(', '));
+  add('High-complexity functions',r.complex,c=>"- "+c.name+"() "+c.branches+" branches, "+c.lines+" lines: "+c.path);
+  add('Performance and runtime',r.perf,x=>"- "+x.path+": "+x.text);
+  add('SEO, accessibility and web security',r.web,x=>"- "+x.path+": "+x.text);
+  add('Project structure',r.hygiene,x=>'- '+x);
+ }
+ t+="\n## REQUIRED COMPLETION REPORT\n1. Table of changed files: file | change | reason\n2. Verification: command executed | actual result\n3. Items not resolved, with a specific reason\n4. Remaining risks that require my decision\n";
+ return t}
+
+/**
+ * Builds the downloadable Markdown report.
+ * @param {object} r Analysis result returned by analyze().
+ * @returns {string} Markdown document.
+ */
+function report(r){
+ let md="# VibeCode Doctor Report\n\nScore: "+r.score+"/100 | Files: "+r.files+" | Total lines: "+r.totalLines+" | Duplication: "+r.pct+"% ("+r.dupLines+" duplicated lines)\n\n";
+ const list=(title,arr,fn)=>{if(arr.length)md+="## "+title+" ("+arr.length+")\n"+arr.map(fn).join("\n")+"\n\n"};
+ list('Duplicated code',r.dup,(g,i)=>"### Group "+(i+1)+", repeated "+g.occs.length+" times\n"+g.occs.map(o=>"- "+o.path+" : lines "+o.start+"-"+o.end).join("\n"));
+ list('Risks',r.risks,x=>"- ["+x.type+"] "+x.path+":"+x.line);
+ list('Broken references',r.broken,b=>"- "+b.path+" -> "+b.ref);
+ list('VERIFY FIRST: unreferenced files',r.dead,d=>"- "+d.path+" ("+d.lines+" lines)");
+ list('Dependency cycles',r.cycles,c=>'- '+c.join(' -> '));
+ list('Duplicate CSS selectors',r.cssDup,c=>"- `"+c.sel+"` x"+c.occs.length+": "+c.occs.map(o=>o.path+':'+o.line).join(', '));
+ list('Duplicate function names',r.dupFn,x=>"- "+x.key+" x"+x.count+": "+x.files.join(', '));
+ list('Duplicate API routes',r.dupRoute,x=>"- "+x.key+" x"+x.count+": "+x.files.join(', '));
+ list('Fully identical files',r.same,v=>'- '+v.join(' = '));
+ list('Dependencies with no recorded usage',r.unusedDeps,d=>'- '+d);
+ list('Undeclared dependencies',r.missingDeps,d=>'- '+d);
+ list('Project hygiene',r.hygiene,x=>'- '+x);
+ md+="---\nGenerated by VibeCode Doctor by LEHA. Copyright (c) 2026 LEHA. Licensed under Apache-2.0.\n";
+ return md}
+
+$('#btnCopy').onclick=async()=>{await navigator.clipboard.writeText(buildPrompt(R,'all'));$('#btnCopy').textContent='Copied';setTimeout(()=>$('#btnCopy').textContent='Copy analysis',1600)};
+$('#btnSample').onclick=()=>{const mk=(path,text)=>({path,text,lines:text.split('\n')});
+ const shared=`function formatMoney(n){\n if(!n) return '$0';\n const s=String(Math.round(n));\n return s.replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' USD';\n}\nfunction showToast(msg){\n const el=document.createElement('div');\n el.textContent=msg;\n document.body.appendChild(el);\n}`;
+ const files=[mk('src/login.js',shared+"\nconsole.log('x');\nimport y from './khong-co.js';\nfetch('http://localhost:3000/api')"),
+ mk('src/register.js',shared),mk('src/old.js','function cu(){return 1}'),
+ mk('src/style.css','.btn{color:red}\n.card{padding:10px}\n.btn{color:blue!important}\n.khong-dung{color:green}'),
+ mk('src/index.js',"import './login.js';\nimport './register.js';\nimport './style.css';\nconst apiKey='sk-1234567890abcdefghij';\ntry{x()}catch(e){}")];
+ R=analyze(files,files.map(f=>({path:f.path,size:f.text.length})),[]);render(R);$('#btnExport').disabled=$('#btnCopy').disabled=false};
+</script></body></html>
