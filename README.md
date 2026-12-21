@@ -17,6 +17,8 @@ never sent to a server, and never leaves the device.
 - unzip and open `index.html`. Current version: **v1.0.0** (see
 [CHANGELOG](CHANGELOG.md)).
 
+![VibeCode Doctor](docs/screenshot.png)
+
 ## Features
 
 - **Duplication analysis** - repeated code blocks with file and line ranges,
