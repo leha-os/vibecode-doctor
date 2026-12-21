@@ -1,5 +1,8 @@
 # VibeCode Doctor by LEHA
 
+[![Release](https://img.shields.io/github/v/release/leha-os/vibecode-doctor)](https://github.com/leha-os/vibecode-doctor/releases)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 Offline code quality scanner for vibe-coded projects. Drop a project folder
 or a `.zip` archive into the browser and get a structured health report:
 duplicated code, unreferenced files, broken imports, dependency cycles,
@@ -7,6 +10,12 @@ exposed credentials, and technical risk patterns common in AI-generated code.
 
 Everything runs locally in the browser. Source code is never uploaded,
 never sent to a server, and never leaves the device.
+
+**Use it online:** https://leha.world/vibecode-doctor/
+
+**Download:** [latest release](https://github.com/leha-os/vibecode-doctor/releases/latest)
+- unzip and open `index.html`. Current version: **v1.0.0** (see
+[CHANGELOG](CHANGELOG.md)).
 
 ## Features
 
