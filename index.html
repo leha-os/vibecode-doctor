@@ -22,12 +22,13 @@
 <meta name="author" content="LEHA">
 <title>VibeCode Doctor by LEHA - Code Quality Analysis</title>
 <style>
-:root{--bg:#08090b;--panel:#101114;--panel2:#15171b;--line:rgba(255,255,255,.08);--line-gold:rgba(198,161,91,.28);--txt:#ece8df;--mut:#9b968b;--acc:#c6a15b;--acc2:#9db4c0;--red:#e08a94;--amb:#d9b36a;--grn:#7fc8a9}
+:root{color-scheme:dark;--bg:#08090b;--panel:#101114;--panel2:#15171b;--line:rgba(255,255,255,.08);--line-gold:rgba(198,161,91,.28);--txt:#ece8df;--mut:#9b968b;--acc:#c6a15b;--acc2:#9db4c0;--red:#e08a94;--amb:#d9b36a;--grn:#7fc8a9;--header:rgba(8,9,11,.82);--surface:rgba(255,255,255,.03);--surface2:rgba(255,255,255,.012);--track:rgba(255,255,255,.06);--code:#0a0b0d;--code-txt:#cfd3da;--loc:#a9c2d4;--foot:#6f6a5f}
+html[data-theme=light]{color-scheme:light;--bg:#f4f1ea;--panel:#fffdf8;--panel2:#efe9dd;--line:rgba(60,48,28,.14);--line-gold:rgba(160,120,55,.4);--txt:#26221a;--mut:#6f675a;--acc:#9a742f;--acc2:#4d6b7a;--red:#b23a48;--amb:#96690f;--grn:#22795c;--header:rgba(250,247,240,.88);--surface:rgba(60,48,28,.045);--surface2:rgba(60,48,28,.02);--track:rgba(60,48,28,.1);--code:#f7f3ea;--code-txt:#3a352b;--loc:#315f78;--foot:#8a8172}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55;color:var(--txt);
  background:radial-gradient(900px 420px at 85% -10%,rgba(198,161,91,.10),transparent 60%),radial-gradient(700px 420px at -10% 0,rgba(120,140,160,.08),transparent 55%),var(--bg)}
-header{position:sticky;top:0;z-index:9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(8,9,11,.82);border-bottom:1px solid var(--line);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:var(--header);border-bottom:1px solid var(--line);padding:18px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{display:flex;gap:14px;align-items:center;min-width:0}
 h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.02em;white-space:nowrap}
 h1 .gold{color:var(--acc);font-weight:600}
@@ -36,11 +37,11 @@ h1 .by{font-size:10px;font-weight:600;letter-spacing:.32em;color:var(--mut);vert
 main{max-width:1120px;margin:0 auto;padding:30px 22px 44px}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:.01em;cursor:pointer;border:1px solid transparent;background:linear-gradient(180deg,#d3b578,#b8934f);color:#1a1407;transition:.18s}
 button:hover,.btn:hover{filter:brightness(1.06)}
-button.ghost,.btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--txt)}
+button.ghost,.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--txt)}
 button.ghost:hover,.btn.ghost:hover{border-color:var(--line-gold)}
 button:disabled{opacity:.38;cursor:default;filter:none}
 #drop{border:1px dashed var(--line-gold);border-radius:20px;padding:52px 24px;text-align:center;cursor:pointer;transition:.2s;
- background:radial-gradient(600px 220px at 50% 0,rgba(198,161,91,.07),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.008))}
+ background:radial-gradient(600px 220px at 50% 0,rgba(198,161,91,.07),transparent 70%),linear-gradient(180deg,var(--surface),var(--surface2))}
 #drop.over{border-color:var(--acc);background:rgba(198,161,91,.06)}
 #drop b{font-size:21px;font-weight:650;letter-spacing:-.015em}
 #drop p{color:var(--mut);margin:9px 0 0;font-size:13px}
@@ -50,10 +51,10 @@ input[type=number],input[type=search]{background:var(--panel);border:1px solid v
 input:focus{border-color:var(--line-gold)}
 input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 #status{display:none;margin:16px 0;padding:13px 16px;border:1px solid var(--line);border-left:2px solid var(--acc);border-radius:12px;background:var(--panel);font-size:13.5px}
-#bar{height:4px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;display:none;margin:16px 0}
+#bar{height:4px;background:var(--track);border-radius:99px;overflow:hidden;display:none;margin:16px 0}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8934f,#d3b578);transition:width .2s}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:20px 0}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:16px;padding:18px}
+.card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:16px;padding:18px}
 .num{font-size:27px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
 .lab{color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-top:7px;line-height:1.5}
 .red{color:var(--red)}.amb{color:var(--amb)}.grn{color:var(--grn)}.cyn{color:var(--acc2)}
@@ -62,16 +63,16 @@ input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 .gauge div{width:90px;height:90px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
 .gauge b{font-size:29px;font-weight:650;display:block;line-height:1;letter-spacing:-.02em}
 .gauge span{font-size:10.5px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
-.barline{height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin-top:9px}
+.barline{height:5px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:9px}
 .barline i{display:block;height:100%;background:linear-gradient(90deg,#b8934f,#d3b578)}
-section{background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.006));border:1px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
+section{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
 section>h2{font-size:14.5px;font-weight:650;letter-spacing:.005em;margin:0;padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
 section>h2 span{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}
 .body{padding:0 20px 14px;display:none}section.open .body{display:block}
 .item{border-top:1px solid var(--line);padding:12px 0;font-size:13.5px;line-height:1.6}
-.loc{color:#a9c2d4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
-pre{background:#0a0b0d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.6;color:#cfd3da;max-height:140px}
-.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-right:7px;vertical-align:1px}
+.loc{color:var(--loc);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.6;color:var(--code-txt);max-height:140px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;background:var(--surface);border:1px solid var(--line);margin-right:7px;vertical-align:1px}
 .badge.hi{background:rgba(224,138,148,.10);color:#eda7ae;border-color:rgba(224,138,148,.28)}
 .badge.mid{background:rgba(217,179,106,.10);color:#e3c384;border-color:rgba(217,179,106,.28)}
 .badge.lo{background:rgba(127,200,169,.10);color:#9ad4ba;border-color:rgba(127,200,169,.26)}
@@ -80,13 +81,13 @@ pre{background:#0a0b0d;border:1px solid var(--line);border-radius:12px;padding:1
 .tab{display:flex;align-items:center;justify-content:center;height:38px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--mut);cursor:pointer;font-size:13px;font-weight:550;white-space:nowrap;transition:.16s}
 .tab.on{background:linear-gradient(180deg,#d3b578,#b8934f);color:#1a1407;font-weight:650}
 #btnPromptHi,#btnPromptAll{min-height:46px;border-radius:12px;font-size:13.5px}
-.langbar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.05);margin:11px 0}
+.langbar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--track);margin:11px 0}
 .langbar i{display:block;height:100%}
-.chip{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:8px;margin:0 6px 6px 0;font-size:12.5px;background:rgba(255,255,255,.025)}
+.chip{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:8px;margin:0 6px 6px 0;font-size:12.5px;background:var(--surface)}
 .chip b{color:var(--acc)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 small{color:var(--mut)}
-footer{text-align:center;color:#6f6a5f;font-size:11px;font-weight:600;letter-spacing:.28em;padding:30px 0 4px}
+footer{text-align:center;color:var(--foot);font-size:11px;font-weight:600;letter-spacing:.28em;padding:30px 0 4px}
 @media(max-width:640px){
  main{padding:18px 14px 36px}
  header{padding:16px 14px 14px;gap:14px}
@@ -127,9 +128,16 @@ footer{margin-top:auto}
  main{min-height:calc(100dvh - 190px)}
 }
 @media print{header,#drop,.row{display:none}body{background:#fff;color:#111}}
+
+html[data-theme=light] .badge.hi{color:#a12c3a}html[data-theme=light] .badge.mid{color:#7d5608}html[data-theme=light] .badge.lo{color:#1c6b4f}
+.prefs{display:flex;gap:8px;align-items:center}
+.seg{display:flex;gap:3px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.seg button{min-height:34px;padding:6px 12px;border-radius:8px;background:transparent;color:var(--mut);font-size:12.5px}
+.seg button.on{background:linear-gradient(180deg,#d3b578,#b8934f);color:#1a1407}
+@media(max-width:640px){.prefs{width:100%;justify-content:space-between}.seg{flex:1}.seg button{flex:1;min-height:40px}}
 </style></head><body>
 <header><div class="logo"><svg width="44" height="44" viewBox="0 0 42 42" aria-label="VibeCode Doctor"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9be85"/><stop offset="1" stop-color="#a9853f"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="#101114" stroke="rgba(198,161,91,.35)"/><path d="M10 11 L21 31 L32 11" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 21 H18 L20 17.5 L22.5 24 L24 21 H27.5" fill="none" stroke="#eef1f8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>VibeCode <span class="gold">Doctor</span><span class="by">BY LEHA</span></h1><div class="sub">Code quality analysis · Duplication, dead code and technical risk</div></div></div>
-<div class="row" style="margin:0"><button class="ghost" id="btnSample">View sample</button><button class="ghost" id="btnCopy" disabled>Copy analysis</button><button id="btnExport" disabled>Export report</button></div></header>
+<div class="prefs"><div class="seg" role="group" aria-label="Theme"><button id="thDark" class="on">Dark</button><button id="thLight">Light</button></div><div class="seg" role="group" aria-label="Language"><button id="lgEn" class="on">EN</button><button id="lgVi">VI</button></div></div><div class="row" style="margin:0"><button class="ghost" id="btnSample">View sample</button><button class="ghost" id="btnCopy" disabled>Copy analysis</button><button id="btnExport" disabled>Export report</button></div></header>
 <main>
 <div id="drop"><b>Drop a project folder or .zip file</b><p>Runs entirely on your device · Source code never leaves your machine</p></div>
 <div class="row controls"><label for="zipPicker" class="btn">Choose ZIP file</label><label for="picker" class="btn ghost">Choose folder</label>
@@ -144,12 +152,77 @@ footer{margin-top:auto}
  * DOM helpers and application state
  * ------------------------------------------------------------------ */
 const $=s=>document.querySelector(s);
+
+/* Interface preferences: theme and language, persisted locally. */
+const I18N={
+'Code quality analysis · Duplication, dead code and technical risk':'Phân tích chất lượng mã nguồn · Trùng lặp, mã thừa và rủi ro kỹ thuật',
+'Dark':'Tối','Light':'Sáng','View sample':'Xem mẫu','Copy analysis':'Sao chép phân tích','Export report':'Xuất báo cáo','Copied':'Đã sao chép',
+'Drop a project folder or .zip file':'Thả thư mục project hoặc file .zip vào đây',
+'Runs entirely on your device · Source code never leaves your machine':'Chạy hoàn toàn trên thiết bị · Mã nguồn không rời khỏi máy của bạn',
+'Choose ZIP file':'Chọn file ZIP','Choose folder':'Chọn thư mục','Duplication threshold':'Ngưỡng trùng lặp','lines':'dòng','Include .json':'Bao gồm .json',
+'Project overview':'Tổng quan project','Duplicated code':'Mã trùng lặp','Technical and security risks':'Rủi ro kỹ thuật và bảo mật',
+'Broken source references':'Tham chiếu nguồn bị hỏng','Unreferenced files':'File không được tham chiếu','Dependency cycles':'Vòng lặp phụ thuộc',
+'Duplicate CSS selectors':'Selector CSS trùng','Unused CSS classes and specificity':'Class CSS không dùng và độ ưu tiên',
+'Fully identical files':'File giống hệt nhau','Duplicate function names across files':'Tên hàm trùng giữa các file',
+'Duplicate API routes':'Route API trùng','Duplicate SQL queries':'Câu SQL trùng','Shared local storage keys':'Khóa local storage dùng chung',
+'Referenced environment variables':'Biến môi trường được tham chiếu','Repeated string literals':'Chuỗi lặp lại nhiều lần',
+'High-complexity functions':'Hàm độ phức tạp cao','Oversized files and overlong lines':'File quá lớn và dòng quá dài',
+'HTML: duplicate ids, alt text and inline styles':'HTML: id trùng, alt text và style inline',
+'SEO, accessibility and web security':'SEO, khả năng tiếp cận và bảo mật web','TypeScript quality':'Chất lượng TypeScript',
+'Performance and runtime':'Hiệu năng và vận hành','Unused or undeclared dependencies':'Thư viện không dùng hoặc chưa khai báo',
+'Project structure and heavy files':'Cấu trúc project và file nặng','Critical security risks':'Rủi ro bảo mật nghiêm trọng',
+'Files analyzed':'File đã phân tích','duplicated lines':'dòng trùng lặp','Duplication':'Trùng lặp',
+'Healthy':'Khỏe','Acceptable, room to optimize':'Chấp nhận được, còn chỗ tối ưu','Significant optimization needed':'Cần tối ưu đáng kể',
+'Resolve before further development':'Cần xử lý trước khi phát triển tiếp','Health score':'Điểm sức khỏe','Score':'Điểm',
+'All':'Tất cả','High':'Cao','Medium':'Trung bình','Low':'Thấp','verify first':'kiểm tra trước','times':'lần','note':'ghi chú',
+'Overridden properties:':'Thuộc tính bị ghi đè:','Filter by file, function, selector...':'Lọc theo file, hàm, selector...',
+'Copy high-severity fix prompt':'Sao chép prompt sửa lỗi nghiêm trọng','Copy full fix prompt':'Sao chép prompt sửa toàn bộ',
+'Analysis complete:':'Phân tích xong:','Analysis error:':'Lỗi phân tích:','Analyzing':'Đang phân tích','Reading':'Đang đọc',
+'Extracting ZIP archive...':'Đang giải nén ZIP...','Extracted':'Đã giải nén','Report exported:':'Đã xuất báo cáo:',
+'Selected file is not a .zip:':'File đã chọn không phải .zip:','Could not process ZIP file:':'Không xử lý được file ZIP:',
+'Previous scan:':'Lần quét trước:','duplication':'trùng lặp','score':'điểm','now':'hiện tại',
+'Possible exposed credential':'Có thể lộ thông tin xác thực','Use of eval()':'Dùng eval()',
+'innerHTML with unescaped interpolation':'innerHTML chèn dữ liệu chưa escape','Empty catch block':'Khối catch trống',
+'Leftover debugger statement':'Còn lệnh debugger','Leftover alert() call':'Còn lệnh alert()','Leftover console.log':'Còn console.log',
+'Hard-coded local address':'Địa chỉ local ghi cứng','Unfinished placeholder content':'Nội dung placeholder chưa hoàn thiện',
+'No findings.':'Không có phát hiện nào.','Nothing found.':'Không tìm thấy gì.'};
+const I18N_REV=Object.fromEntries(Object.entries(I18N).map(([k,v])=>[v,k]));
+let LANG=localStorage.getItem('vcd_lang')||'en';
+function translateTree(root,map){
+ const keys=Object.keys(map).sort((a,b)=>b.length-a.length);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){
+  if(n.parentElement&&n.parentElement.closest('pre,.loc,script,style'))continue;
+  let t=n.nodeValue;
+  for(const k of keys)if(t.includes(k))t=t.split(k).join(map[k]);
+  n.nodeValue=t;
+ }
+ root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(el=>{
+  const v=el.getAttribute('placeholder');if(map[v])el.setAttribute('placeholder',map[v])});
+}
+function applyLang(){
+ document.documentElement.lang=LANG;
+ $('#lgEn').classList.toggle('on',LANG==='en');$('#lgVi').classList.toggle('on',LANG==='vi');
+ translateTree(document.body,LANG==='vi'?I18N:I18N_REV);
+ localStorage.setItem('vcd_lang',LANG);
+}
+function setLang(l){if(l===LANG)return;LANG=l;applyLang()}
+function setTheme(t){
+ document.documentElement.dataset.theme=t;
+ $('#thDark').classList.toggle('on',t==='dark');$('#thLight').classList.toggle('on',t==='light');
+ localStorage.setItem('vcd_theme',t);
+}
+$('#thDark').onclick=()=>setTheme('dark');$('#thLight').onclick=()=>setTheme('light');
+$('#lgEn').onclick=()=>setLang('en');$('#lgVi').onclick=()=>setLang('vi');
+setTheme(localStorage.getItem('vcd_theme')||'dark');
+if(LANG==='vi')applyLang();else{$('#lgEn').classList.add('on');$('#lgVi').classList.remove('on')}
 const IGNORE=new Set(['node_modules','dist','build','.git','.next','vendor','coverage','out','.cache','tmp','__pycache__']);
 const EXT=new Set(['js','ts','jsx','tsx','mjs','cjs','html','htm','xhtml','css','scss','sass','less','php','py','vue','svelte','gs','ejs','hbs','asp','aspx','jsp','erb','rb','go','java','kt','kts','swift','dart','cs','cpp','c','h','sql','sh','ps1','bat','xml','yaml','yml','toml','ini','txt','md']);
 let R=null;
 const drop=$('#drop'),picker=$('#picker'),zipPicker=$('#zipPicker');
 drop.onclick=()=>zipPicker.click();
-const status=(t,err)=>{const el=$('#status');el.style.display='block';el.style.color=err?'#fda4af':'var(--txt)';el.textContent=t};
+const status=(t,err)=>{const el=$('#status');el.style.display='block';el.style.color=err?'#fda4af':'var(--txt)';el.textContent=t;if(typeof LANG!=='undefined'&&LANG==='vi')translateTree(el,I18N)};
 zipPicker.onchange=async()=>{const f=zipPicker.files[0];zipPicker.value='';if(!f)return;
   if(!/\.zip$/i.test(f.name)){status('Selected file is not a .zip: '+f.name,true);return}
   status('Reading '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB)...');
@@ -430,7 +503,7 @@ function render(r){
  h+=section('Project structure and heavy files',r.hygiene.length+r.heavy.length,
    r.hygiene.map(x=>`<div class="item"><span class="badge mid">note</span>${esc(x)}</div>`).join('')+
    r.heavy.map(a=>`<div class="item"><span class="badge lo">${(a.size/1024/1024).toFixed(1)} MB</span><span class="loc">${esc(a.path)}</span></div>`).join(''),false,'lo');
- $('#out').innerHTML=h;
+ $('#out').innerHTML=h;if(LANG==='vi')translateTree($('#out'),I18N);
  const apply=()=>{const q=$('#q').value.toLowerCase(),f=document.querySelector('.tab.on').dataset.f;
   document.querySelectorAll('#out section').forEach(s=>{s.style.display=(!f||s.dataset.sev===f)&&(!q||s.textContent.toLowerCase().includes(q))?'':'none'})};
  const cp=async(btn,scope)=>{try{await navigator.clipboard.writeText(buildPrompt(R,scope))}catch(e){const ta=document.createElement('textarea');ta.value=buildPrompt(R,scope);document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}const old=btn.textContent;btn.textContent='Copied - paste it to your AI';setTimeout(()=>btn.textContent=old,2200)};
