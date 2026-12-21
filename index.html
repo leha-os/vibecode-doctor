@@ -135,18 +135,53 @@ html[data-theme=light] .badge.hi{color:#a12c3a}html[data-theme=light] .badge.mid
 .seg button{min-height:34px;padding:6px 12px;border-radius:8px;background:transparent;color:var(--mut);font-size:12.5px}
 .seg button.on{background:linear-gradient(180deg,#d3b578,#b8934f);color:#1a1407}
 @media(max-width:640px){.prefs{width:100%;justify-content:space-between}.seg{flex:1}.seg button{flex:1;min-height:40px}}
+
+.guard{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0;background:linear-gradient(180deg,var(--surface),var(--surface2))}
+.guard h2{font-size:14.5px;font-weight:650;margin:0 0 4px}
+.guard p{color:var(--mut);font-size:13px;margin:0 0 14px}
+.guard .slots{display:flex;gap:10px;flex-wrap:wrap}
+.guard .slot{flex:1;min-width:220px;border:1px dashed var(--line-gold);border-radius:12px;padding:14px}
+.guard .slot b{display:block;font-size:13px;margin-bottom:8px}
+.guard .slot span{color:var(--mut);font-size:12.5px;word-break:break-all}
+.guard .opts{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 0}
+#guardOut{margin-top:14px}
+#guardOut:empty{margin:0}
 </style></head><body>
 <header><div class="logo"><svg width="44" height="44" viewBox="0 0 42 42" aria-label="VibeCode Doctor"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9be85"/><stop offset="1" stop-color="#a9853f"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="#101114" stroke="rgba(198,161,91,.35)"/><path d="M10 11 L21 31 L32 11" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 21 H18 L20 17.5 L22.5 24 L24 21 H27.5" fill="none" stroke="#eef1f8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>VibeCode <span class="gold">Doctor</span><span class="by">BY LEHA</span></h1><div class="sub">Code quality analysis · Duplication, dead code and technical risk</div></div></div>
 <div class="prefs"><div class="seg" role="group" aria-label="Theme"><button id="thDark" class="on">Dark</button><button id="thLight">Light</button></div><div class="seg" role="group" aria-label="Language"><button id="lgEn" class="on">EN</button><button id="lgVi">VI</button></div></div><div class="row" style="margin:0"><button class="ghost" id="btnSample">View sample</button><button class="ghost" id="btnCopy" disabled>Copy analysis</button><button id="btnExport" disabled>Export report</button></div></header>
 <main>
-<div id="drop"><b>Drop a project folder or .zip file</b><p>Runs entirely on your device · Source code never leaves your machine</p></div>
-<div class="row controls"><label for="zipPicker" class="btn">Choose ZIP file</label><label for="picker" class="btn ghost">Choose folder</label>
+<div id="drop"><b>Drop a project folder, .zip or HTML file</b><p>Runs entirely on your device · Source code never leaves your machine</p></div>
+<div class="row controls"><label for="zipPicker" class="btn">Choose ZIP / HTML file</label><label for="picker" class="btn ghost">Choose folder</label>
 <label class="chk">Duplication threshold <input type="number" id="minLines" value="6" min="3" max="30" style="width:58px"> lines</label>
 <label class="chk"><input type="checkbox" id="incJson"> Include .json</label>
 <span id="hist" class="chk"></span></div>
-<input type="file" id="picker" webkitdirectory multiple hidden><input type="file" id="zipPicker" hidden>
+<input type="file" id="picker" webkitdirectory multiple hidden><input type="file" id="zipPicker" multiple accept=".zip,.html,.htm,.js,.ts,.jsx,.tsx,.css,.scss,.php,.py,.vue,.svelte,.gs,.json,.md,.txt,.sql,.xml,.yaml,.yml" hidden>
+
+<div class="guard" id="guard">
+<h2>Template Guard</h2>
+<p>Compare a generated file against the approved template and list every deviation.</p>
+<div class="slots">
+<div class="slot"><b>Approved template</b><label for="tplPicker" class="btn ghost">Choose template</label> <span id="tplName">No file selected</span></div>
+<div class="slot"><b>File to verify</b><label for="candPicker" class="btn ghost">Choose file</label> <span id="candName">No file selected</span></div>
+</div>
+<div class="opts">
+<label class="chk"><input type="checkbox" class="guardIgnore" value="colors"> Ignore colors</label>
+<label class="chk"><input type="checkbox" class="guardIgnore" value="radius"> Ignore border radius</label>
+<label class="chk"><input type="checkbox" class="guardIgnore" value="typography"> Ignore typography</label>
+<label class="chk"><input type="checkbox" class="guardIgnore" value="spacing"> Ignore spacing</label>
+<label class="chk"><input type="checkbox" class="guardIgnore" value="classes"> Ignore class names</label>
+</div>
+<div class="row" style="margin:14px 0 0">
+<button id="btnGuard" disabled>Verify against template</button>
+<button class="ghost" id="btnGuardPrompt" disabled>Copy correction prompt</button>
+<button class="ghost" id="btnPromote" disabled>Approve as new template</button>
+</div>
+<div id="guardOut"></div>
+</div>
+<input type="file" id="tplPicker" accept=".html,.htm,.css,.js,.jsx,.tsx,.vue,.svelte" hidden>
+<input type="file" id="candPicker" accept=".html,.htm,.css,.js,.jsx,.tsx,.vue,.svelte" hidden>
 <div id="status"></div><div id="bar"><i></i></div><div id="out"></div>
-<footer>© 2026 LEHA · VIBECODE DOCTOR · V1.0.0</footer></main>
+<footer>© 2026 LEHA · VIBECODE DOCTOR · V1.0.1</footer></main>
 <script>
 /* ------------------------------------------------------------------
  * DOM helpers and application state
@@ -157,9 +192,9 @@ const $=s=>document.querySelector(s);
 const I18N={
 'Code quality analysis · Duplication, dead code and technical risk':'Phân tích chất lượng mã nguồn · Trùng lặp, mã thừa và rủi ro kỹ thuật',
 'Dark':'Tối','Light':'Sáng','View sample':'Xem mẫu','Copy analysis':'Sao chép phân tích','Export report':'Xuất báo cáo','Copied':'Đã sao chép',
-'Drop a project folder or .zip file':'Thả thư mục project hoặc file .zip vào đây',
+'Drop a project folder, .zip or HTML file':'Thả thư mục project, file .zip hoặc HTML vào đây',
 'Runs entirely on your device · Source code never leaves your machine':'Chạy hoàn toàn trên thiết bị · Mã nguồn không rời khỏi máy của bạn',
-'Choose ZIP file':'Chọn file ZIP','Choose folder':'Chọn thư mục','Duplication threshold':'Ngưỡng trùng lặp','lines':'dòng','Include .json':'Bao gồm .json',
+'Choose ZIP / HTML file':'Chọn file ZIP / HTML','Choose folder':'Chọn thư mục','Duplication threshold':'Ngưỡng trùng lặp','lines':'dòng','Include .json':'Bao gồm .json',
 'Project overview':'Tổng quan project','Duplicated code':'Mã trùng lặp','Technical and security risks':'Rủi ro kỹ thuật và bảo mật',
 'Broken source references':'Tham chiếu nguồn bị hỏng','Unreferenced files':'File không được tham chiếu','Dependency cycles':'Vòng lặp phụ thuộc',
 'Duplicate CSS selectors':'Selector CSS trùng','Unused CSS classes and specificity':'Class CSS không dùng và độ ưu tiên',
@@ -185,7 +220,7 @@ const I18N={
 'innerHTML with unescaped interpolation':'innerHTML chèn dữ liệu chưa escape','Empty catch block':'Khối catch trống',
 'Leftover debugger statement':'Còn lệnh debugger','Leftover alert() call':'Còn lệnh alert()','Leftover console.log':'Còn console.log',
 'Hard-coded local address':'Địa chỉ local ghi cứng','Unfinished placeholder content':'Nội dung placeholder chưa hoàn thiện',
-'No findings.':'Không có phát hiện nào.','Nothing found.':'Không tìm thấy gì.'};
+'No findings.':'Không có phát hiện nào.','Compare a generated file against the approved template and list every deviation.':'So file vừa tạo với mẫu đã chốt và liệt kê mọi chỗ lệch.','Approved template':'Mẫu đã chốt','File to verify':'File cần kiểm tra','Choose template':'Chọn mẫu','Choose file':'Chọn file','No file selected':'Chưa chọn file','Ignore colors':'Bỏ qua màu','Ignore border radius':'Bỏ qua bo góc','Ignore typography':'Bỏ qua chữ','Ignore spacing':'Bỏ qua khoảng cách','Ignore class names':'Bỏ qua tên class','Verify against template':'Kiểm tra theo mẫu','Copy correction prompt':'Sao chép prompt sửa lệch','Approve as new template':'Chốt làm mẫu mới','Matches the template. No deviations found.':'Khớp mẫu. Không có chỗ lệch.','deviations from the template':'chỗ lệch khỏi mẫu','New colors not in template':'Màu mới không có trong mẫu','Border radius values not in template':'Bo góc không có trong mẫu','Font families not in template':'Font không có trong mẫu','Font sizes not in template':'Cỡ chữ không có trong mẫu','Spacing values not in template':'Khoảng cách không có trong mẫu','Template classes missing':'Class của mẫu bị thiếu','New class names':'Tên class mới','Inline styles':'Inline style','template':'mẫu','verified file':'file kiểm tra','Copied':'Đã sao chép','Nothing found.':'Không tìm thấy gì.'};
 const I18N_REV=Object.fromEntries(Object.entries(I18N).map(([k,v])=>[v,k]));
 let LANG=localStorage.getItem('vcd_lang')||'en';
 function translateTree(root,map){
@@ -223,11 +258,14 @@ let R=null;
 const drop=$('#drop'),picker=$('#picker'),zipPicker=$('#zipPicker');
 drop.onclick=()=>zipPicker.click();
 const status=(t,err)=>{const el=$('#status');el.style.display='block';el.style.color=err?'#fda4af':'var(--txt)';el.textContent=t;if(typeof LANG!=='undefined'&&LANG==='vi')translateTree(el,I18N)};
-zipPicker.onchange=async()=>{const f=zipPicker.files[0];zipPicker.value='';if(!f)return;
-  if(!/\.zip$/i.test(f.name)){status('Selected file is not a .zip: '+f.name,true);return}
-  status('Reading '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB)...');
-  try{const list=await unzip(f);if(!list.length)return;status('Extracted '+list.length+' files. Analyzing...');await scan(list)}
-  catch(e){status('Could not process ZIP file: '+e.message,true)}};
+zipPicker.onchange=async()=>{const fs=[...zipPicker.files];zipPicker.value='';if(!fs.length)return;
+  const z=fs.find(f=>/\.zip$/i.test(f.name));
+  if(z){status('Reading '+z.name+' ('+(z.size/1024/1024).toFixed(1)+' MB)...');
+   try{const list=await unzip(z);if(!list.length)return;status('Extracted '+list.length+' files. Analyzing...');await scan(list)}
+   catch(e){status('Could not process ZIP file: '+e.message,true)}return}
+  // Loose source files (single HTML, JS, CSS...) are scanned directly.
+  status('Analyzing '+fs.length+' files...');
+  try{await scan(fs.map(f=>({file:f,path:f.name})))}catch(e){status('Analysis error: '+e.message,true)}};
 picker.onchange=async()=>{const fs=[...picker.files];picker.value='';if(!fs.length)return;status('Analyzing '+fs.length+' files...');try{await scan(fs.map(f=>({file:f,path:f.webkitRelativePath||f.name})))}catch(e){status('Analysis error: '+e.message,true)}};
 ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
@@ -601,4 +639,112 @@ $('#btnSample').onclick=()=>{const mk=(path,text)=>({path,text,lines:text.split(
  mk('src/style.css','.btn{color:red}\n.card{padding:10px}\n.btn{color:blue!important}\n.khong-dung{color:green}'),
  mk('src/index.js',"import './login.js';\nimport './register.js';\nimport './style.css';\nconst apiKey='sk-1234567890abcdefghij';\ntry{x()}catch(e){}")];
  R=analyze(files,files.map(f=>({path:f.path,size:f.text.length})),[]);render(R);$('#btnExport').disabled=$('#btnCopy').disabled=false};
+
+/* ---------------------------------------------------------------
+ * Template Guard
+ * Compares a generated file against an approved template and
+ * reports design-token and structural deviations.
+ * --------------------------------------------------------------- */
+const guardState={template:null,candidate:null,findings:[]};
+
+/**
+ * Extracts the design fingerprint of a source file.
+ * @param {string} text Source code.
+ * @returns {object} Sets of colors, radii, fonts, sizes, spacing and classes.
+ */
+function extractFingerprint(text){
+ const collect=(pattern,normalize)=>new Set([...text.matchAll(pattern)].map(m=>normalize(m[1].trim().toLowerCase())));
+ return{
+  colors:collect(/(#[0-9a-f]{3,8})\b/gi,v=>v),
+  radius:collect(/border-radius\s*:\s*([^;}]+)/gi,v=>v.replace(/\s+/g,' ')),
+  fonts:collect(/font-family\s*:\s*([^;}]+)/gi,v=>v.replace(/["']/g,'')),
+  fontSizes:collect(/font-size\s*:\s*([^;}]+)/gi,v=>v),
+  spacing:collect(/(?:padding|margin|gap)\s*:\s*([^;}]+)/gi,v=>v.replace(/\s+/g,' ')),
+  classes:new Set([...text.matchAll(/class\s*=\s*["']([^"']+)["']/g)].flatMap(m=>m[1].split(/\s+/)).filter(Boolean)),
+  inlineStyles:(text.match(/\sstyle\s*=/g)||[]).length
+ };
+}
+
+/**
+ * Computes deviations of a candidate fingerprint from the template.
+ * @param {object} template Template fingerprint.
+ * @param {object} candidate Candidate fingerprint.
+ * @param {Set<string>} ignored Categories excluded from the comparison.
+ * @returns {Array<{category:string,label:string,values:string[]}>} Findings.
+ */
+function compareFingerprints(template,candidate,ignored){
+ const added=(a,b)=>[...b].filter(v=>!a.has(v)).sort();
+ const removed=(a,b)=>[...a].filter(v=>!b.has(v)).sort();
+ const rules=[
+  ['colors','New colors not in template',added(template.colors,candidate.colors)],
+  ['radius','Border radius values not in template',added(template.radius,candidate.radius)],
+  ['typography','Font families not in template',added(template.fonts,candidate.fonts)],
+  ['typography','Font sizes not in template',added(template.fontSizes,candidate.fontSizes)],
+  ['spacing','Spacing values not in template',added(template.spacing,candidate.spacing)],
+  ['classes','Template classes missing',removed(template.classes,candidate.classes)],
+  ['classes','New class names',added(template.classes,candidate.classes)]
+ ];
+ const findings=rules
+  .filter(([category,,values])=>!ignored.has(category)&&values.length)
+  .map(([category,label,values])=>({category,label,values:values.slice(0,40)}));
+ if(candidate.inlineStyles>template.inlineStyles){
+  findings.push({category:'inline',label:'Inline styles',
+   values:[template.inlineStyles+' in template, '+candidate.inlineStyles+' in verified file']});
+ }
+ return findings;
+}
+
+/**
+ * Builds the correction prompt for the current findings.
+ * @returns {string} Prompt text.
+ */
+function buildGuardPrompt(){
+ const lines=guardState.findings.map(f=>'- '+f.label+': '+f.values.join(', '));
+ return 'Fix only the deviations from the approved template listed below.\n'
+  +'Do not redesign, do not change content, structure or behavior.\n'
+  +'Reuse the template values exactly; remove values that are not in the template.\n\n'
+  +lines.join('\n')
+  +'\n\nReply with only the changed lines summary. No long explanation.';
+}
+
+async function loadGuardFile(input,slot,labelId){
+ const file=input.files[0];input.value='';if(!file)return;
+ guardState[slot]={name:file.name,text:await file.text()};
+ $('#'+labelId).textContent=file.name;
+ const ready=guardState.template&&guardState.candidate;
+ $('#btnGuard').disabled=!ready;
+ $('#btnPromote').disabled=!guardState.candidate;
+}
+$('#tplPicker').onchange=()=>loadGuardFile($('#tplPicker'),'template','tplName');
+$('#candPicker').onchange=()=>loadGuardFile($('#candPicker'),'candidate','candName');
+
+$('#btnGuard').onclick=()=>{
+ const ignored=new Set([...document.querySelectorAll('.guardIgnore:checked')].map(el=>el.value));
+ guardState.findings=compareFingerprints(
+  extractFingerprint(guardState.template.text),
+  extractFingerprint(guardState.candidate.text),ignored);
+ const out=$('#guardOut');
+ if(!guardState.findings.length){
+  out.innerHTML='<div class="item"><span class="badge lo">OK</span>Matches the template. No deviations found.</div>';
+ }else{
+  const total=guardState.findings.reduce((n,f)=>n+f.values.length,0);
+  out.innerHTML='<div class="item"><span class="badge hi">'+total+'</span><b>'+total+' deviations from the template</b></div>'
+   +guardState.findings.map(f=>'<div class="item"><span class="badge mid">'+f.values.length+'</span><b>'
+     +esc(f.label)+'</b><br><small>'+esc(f.values.join(', '))+'</small></div>').join('');
+ }
+ if(LANG==='vi')translateTree(out,I18N);
+ $('#btnGuardPrompt').disabled=!guardState.findings.length;
+};
+$('#btnGuardPrompt').onclick=async()=>{
+ await navigator.clipboard.writeText(buildGuardPrompt());
+ $('#btnGuardPrompt').textContent='Copied';
+ setTimeout(()=>{$('#btnGuardPrompt').textContent='Copy correction prompt';
+  if(LANG==='vi')translateTree($('#guard'),I18N)},1600);
+};
+$('#btnPromote').onclick=()=>{
+ guardState.template=guardState.candidate;
+ $('#tplName').textContent=guardState.template.name;
+ $('#btnGuard').disabled=false;
+ status('Approved as new template: '+guardState.template.name);
+};
 </script></body></html>

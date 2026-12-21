@@ -14,7 +14,7 @@ never sent to a server, and never leaves the device.
 **Use it online:** https://leha.world/vibecode-doctor/
 
 **Download:** [latest release](https://github.com/leha-os/vibecode-doctor/releases/latest)
-- unzip and open `index.html`. Current version: **v1.0.0** (see
+- unzip and open `index.html`. Current version: **v1.0.1** (see
 [CHANGELOG](CHANGELOG.md)).
 
 ![VibeCode Doctor](docs/screenshot.png)
@@ -40,6 +40,8 @@ never sent to a server, and never leaves the device.
   honestly.
 - **Markdown export** - download the full analysis as a `.md` report.
 - **Nested ZIP support** - archives inside archives are extracted recursively.
+- **Template Guard** - approve a file as the reference template, then verify
+  other files against it and copy a correction prompt for any drift.
 - **Composite health score** - a 0-100 score tracked across scans so
   optimization progress is measurable.
 
