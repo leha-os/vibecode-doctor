@@ -14,7 +14,7 @@ never sent to a server, and never leaves the device.
 **Use it online:** https://leha.world/vibecode-doctor/
 
 **Download:** [latest release](https://github.com/leha-os/vibecode-doctor/releases/latest)
-- unzip and open `index.html`. Current version: **v1.0.1** (see
+- unzip and open `index.html`. Current version: **v1.0.2** (see
 [CHANGELOG](CHANGELOG.md)).
 
 ![VibeCode Doctor](docs/screenshot.png)

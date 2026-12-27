@@ -148,10 +148,10 @@ html[data-theme=light] .badge.hi{color:#a12c3a}html[data-theme=light] .badge.mid
 #guardOut:empty{margin:0}
 </style></head><body>
 <header><div class="logo"><svg width="44" height="44" viewBox="0 0 42 42" aria-label="VibeCode Doctor"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9be85"/><stop offset="1" stop-color="#a9853f"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="#101114" stroke="rgba(198,161,91,.35)"/><path d="M10 11 L21 31 L32 11" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 21 H18 L20 17.5 L22.5 24 L24 21 H27.5" fill="none" stroke="#eef1f8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>VibeCode <span class="gold">Doctor</span><span class="by">BY LEHA</span></h1><div class="sub">Code quality analysis · Duplication, dead code and technical risk</div></div></div>
-<div class="prefs"><div class="seg" role="group" aria-label="Theme"><button id="thDark" class="on">Dark</button><button id="thLight">Light</button></div><div class="seg" role="group" aria-label="Language"><button id="lgEn" class="on">EN</button><button id="lgVi">VI</button></div></div><div class="row" style="margin:0"><button class="ghost" id="btnSample">View sample</button><button class="ghost" id="btnCopy" disabled>Copy analysis</button><button id="btnExport" disabled>Export report</button></div></header>
+<div class="prefs"><div class="seg" role="group" aria-label="Theme"><button id="thDark" class="on">Dark</button><button id="thLight">Light</button></div><div class="seg" role="group" aria-label="Language"><button id="lgEn" class="on">EN</button><button id="lgVi">VI</button></div></div><div class="row" style="margin:0"><button class="ghost" id="btnSample">View sample</button><button class="ghost" id="btnCopy" disabled>Copy analysis</button><button id="btnExport" disabled>Export report</button><button class="ghost" id="btnFixed" disabled>Export cleaned file</button></div></header>
 <main>
 <div id="drop"><b>Drop a project folder, .zip or HTML file</b><p>Runs entirely on your device · Source code never leaves your machine</p></div>
-<div class="row controls"><label for="zipPicker" class="btn">Choose ZIP / HTML file</label><label for="picker" class="btn ghost">Choose folder</label>
+<div class="row controls"><label for="zipPicker" class="btn">Choose ZIP/HTML file</label><label for="picker" class="btn ghost">Choose folder</label>
 <label class="chk">Duplication threshold <input type="number" id="minLines" value="6" min="3" max="30" style="width:58px"> lines</label>
 <label class="chk"><input type="checkbox" id="incJson"> Include .json</label>
 <span id="hist" class="chk"></span></div>
@@ -181,7 +181,7 @@ html[data-theme=light] .badge.hi{color:#a12c3a}html[data-theme=light] .badge.mid
 <input type="file" id="tplPicker" accept=".html,.htm,.css,.js,.jsx,.tsx,.vue,.svelte" hidden>
 <input type="file" id="candPicker" accept=".html,.htm,.css,.js,.jsx,.tsx,.vue,.svelte" hidden>
 <div id="status"></div><div id="bar"><i></i></div><div id="out"></div>
-<footer>© 2026 LEHA · VIBECODE DOCTOR · V1.0.1</footer></main>
+<footer>© 2026 LEHA · VIBECODE DOCTOR · V1.0.2</footer></main>
 <script>
 /* ------------------------------------------------------------------
  * DOM helpers and application state
@@ -191,10 +191,10 @@ const $=s=>document.querySelector(s);
 /* Interface preferences: theme and language, persisted locally. */
 const I18N={
 'Code quality analysis · Duplication, dead code and technical risk':'Phân tích chất lượng mã nguồn · Trùng lặp, mã thừa và rủi ro kỹ thuật',
-'Dark':'Tối','Light':'Sáng','View sample':'Xem mẫu','Copy analysis':'Sao chép phân tích','Export report':'Xuất báo cáo','Copied':'Đã sao chép',
+'Dark':'Tối','Light':'Sáng','View sample':'Xem mẫu','Copy analysis':'Sao chép phân tích','Export report':'Xuất báo cáo','Export cleaned file':'Xuất file đã xoá khoảng trống','Copied':'Đã sao chép',
 'Drop a project folder, .zip or HTML file':'Thả thư mục project, file .zip hoặc HTML vào đây',
 'Runs entirely on your device · Source code never leaves your machine':'Chạy hoàn toàn trên thiết bị · Mã nguồn không rời khỏi máy của bạn',
-'Choose ZIP / HTML file':'Chọn file ZIP / HTML','Choose folder':'Chọn thư mục','Duplication threshold':'Ngưỡng trùng lặp','lines':'dòng','Include .json':'Bao gồm .json',
+'Choose ZIP/HTML file':'Chọn file ZIP/HTML','Choose folder':'Chọn thư mục','Duplication threshold':'Ngưỡng trùng lặp','lines':'dòng','Include .json':'Bao gồm .json',
 'Project overview':'Tổng quan project','Duplicated code':'Mã trùng lặp','Technical and security risks':'Rủi ro kỹ thuật và bảo mật',
 'Broken source references':'Tham chiếu nguồn bị hỏng','Unreferenced files':'File không được tham chiếu','Dependency cycles':'Vòng lặp phụ thuộc',
 'Duplicate CSS selectors':'Selector CSS trùng','Unused CSS classes and specificity':'Class CSS không dùng và độ ưu tiên',
@@ -254,7 +254,7 @@ setTheme(localStorage.getItem('vcd_theme')||'dark');
 if(LANG==='vi')applyLang();else{$('#lgEn').classList.add('on');$('#lgVi').classList.remove('on')}
 const IGNORE=new Set(['node_modules','dist','build','.git','.next','vendor','coverage','out','.cache','tmp','__pycache__']);
 const EXT=new Set(['js','ts','jsx','tsx','mjs','cjs','html','htm','xhtml','css','scss','sass','less','php','py','vue','svelte','gs','ejs','hbs','asp','aspx','jsp','erb','rb','go','java','kt','kts','swift','dart','cs','cpp','c','h','sql','sh','ps1','bat','xml','yaml','yml','toml','ini','txt','md']);
-let R=null;
+let R=null,LAST_FILES=[];
 const drop=$('#drop'),picker=$('#picker'),zipPicker=$('#zipPicker');
 drop.onclick=()=>zipPicker.click();
 const status=(t,err)=>{const el=$('#status');el.style.display='block';el.style.color=err?'#fda4af':'var(--txt)';el.textContent=t;if(typeof LANG!=='undefined'&&LANG==='vi')translateTree(el,I18N)};
@@ -305,8 +305,8 @@ async function scan(list){
   status('Extracted '+list.length+' files, but no supported source code was found. Archive contents: '+top+'. If the source lives inside node_modules/dist, archive the project root instead.',true);return}
  $('#bar').style.display='block';const files=[];
  for(let i=0;i<picked.length;i++){const t=await picked[i].file.text();files.push({path:picked[i].path,text:t,lines:t.split(/\r?\n/)});$('#bar i').style.width=Math.round((i+1)/picked.length*100)+'%';if(i%40===0)await new Promise(r=>setTimeout(r))}
- R=analyze(files,all,list);$('#bar').style.display='none';render(R);status('Analysis complete: '+R.files+' files · Score '+R.score+'/100 · Duplication '+R.pct+'%');
- $('#btnExport').disabled=$('#btnCopy').disabled=false;
+ LAST_FILES=files;R=analyze(files,all,list);$('#bar').style.display='none';render(R);status('Analysis complete: '+R.files+' files · Score '+R.score+'/100 · Duplication '+R.pct+'%');
+ $('#btnExport').disabled=$('#btnCopy').disabled=$('#btnFixed').disabled=false;
  let prev=null;try{prev=JSON.parse(localStorage.getItem('vcd_last')||'null')}catch(e){}
  $('#hist').textContent=prev?('Previous scan: duplication '+prev.pct+'% · score '+prev.score+' -> now '+R.pct+'% · score '+R.score):'';
  try{localStorage.setItem('vcd_last',JSON.stringify({pct:R.pct,score:R.score,at:Date.now()}))}catch(e){}
@@ -421,13 +421,21 @@ function analyze(files,all,rawList){
  const locks=['package-lock.json','yarn.lock','pnpm-lock.yaml','bun.lockb'].filter(l=>names.some(p=>base(p)===l));
  if(locks.length>1)hygiene.push('Multiple lockfiles present: '+locks.join(', ')+' - dependency drift risk');
  const heavy=all.filter(a=>a.size>500*1024).sort((a,b)=>b.size-a.size).slice(0,30);
+ // Slash spacing hygiene: whitespace on both sides of a slash
+ const slashSpace=[];
+ for(const f of files)f.lines.forEach((line,idx)=>{
+  const t=line.trim();
+  if(t.startsWith('//')||t.startsWith('*'))return;
+  if(/https?:\/\//.test(line))return;
+  if(/\S\s+\/\s+\S/.test(line))slashSpace.push({path:f.path,line:idx+1,text:t.slice(0,140)});
+ });
 
  const langMap={js:'JavaScript',ts:'TypeScript',jsx:'React JSX',tsx:'React TSX',html:'HTML',htm:'HTML',css:'CSS',scss:'SCSS',php:'PHP',py:'Python',vue:'Vue',svelte:'Svelte',gs:'Apps Script',sql:'SQL',dart:'Dart',java:'Java',go:'Go',rb:'Ruby',cs:'C#',kt:'Kotlin',swift:'Swift'};
  const langLines={};for(const f of files){const L=langMap[ext(f.path)];if(L)langLines[L]=(langLines[L]||0)+f.lines.length}
  const langs=Object.entries(langLines).sort((a,b)=>b[1]-a[1]).map(([name,lines])=>({name,lines,pct:totalLines?Math.round(lines/totalLines*100):0}));
  const techStack=[];const has=re=>names.some(p=>re.test(p))||re.test(allText);
  if(pkg){const d=deps.join(' ');[['React',/react/],['Next.js',/next/],['Vue',/vue/],['Nuxt',/nuxt/],['Angular',/angular/],['Electron',/electron/],['Express',/express/],['NestJS',/nestjs/],['Vite',/vite/],['Tailwind CSS',/tailwind/],['TypeScript',/typescript/]].forEach(([n,re])=>{if(re.test(d))techStack.push(n)})}
- if(names.some(p=>base(p)==='composer.json'))techStack.push('PHP / Composer');
+ if(names.some(p=>base(p)==='composer.json'))techStack.push('PHP/Composer');
  if(has(/wp-content|wordpress/i))techStack.push('WordPress');
  if(names.some(p=>base(p)==='artisan'))techStack.push('Laravel');
  if(names.some(p=>base(p)==='Dockerfile'))techStack.push('Docker');
@@ -477,7 +485,7 @@ function analyze(files,all,rawList){
    -Math.min(15,risks.filter(r=>r.sev==='hi').length*5)-Math.min(8,cssDup.length*.4)-Math.min(7,big.length*1.5);
  score=Math.max(0,Math.round(score));
  return{files:files.length,totalLines,dup,dupLines,pct,dead,same,big,longLines,cssDup,unusedCss,important,zidx,broken,cycles,
-  unusedDeps:pkg?unusedDeps:[],missingDeps,dupFn,dupRoute,dupSql,dupKey,envVars,risks,htmlIssues,dupId,hygiene,heavy,score,langs,stack:techStack,testFiles,configs,complex,dupStr,web,perf,tsIssues};
+  unusedDeps:pkg?unusedDeps:[],missingDeps,dupFn,dupRoute,dupSql,dupKey,envVars,risks,htmlIssues,dupId,hygiene,heavy,score,langs,stack:techStack,testFiles,configs,complex,dupStr,web,perf,tsIssues,slashSpace};
 }
 
 /* ------------------------------------------------------------------
@@ -538,6 +546,7 @@ function render(r){
  h+=section('Performance and runtime',r.perf.length,r.perf.map(x=>`<div class="item"><span class="loc">${esc(x.path)}</span> · ${esc(x.text)}</div>`).join(''),false,'mid');
  h+=section('SEO, accessibility and web security',r.web.length,r.web.map(x=>`<div class="item"><span class="loc">${esc(x.path)}</span> · ${esc(x.text)}</div>`).join(''),false,'lo');
  h+=section('TypeScript quality',r.tsIssues.length,r.tsIssues.map(x=>`<div class="item">${esc(x.text)}</div>`).join(''),false,'lo');
+ h+=section('Khoảng trắng quanh dấu gạch chéo',r.slashSpace.length,r.slashSpace.slice(0,120).map(x=>`<div class="item"><span class="badge mid">line ${x.line}</span><span class="loc">${esc(x.path)}</span><pre>${esc(x.text)}</pre><small>Bấm Export cleaned file để nhận file gốc đã xoá khoảng trắng hai bên dấu gạch chéo.</small></div>`).join(''),false,'lo');
  h+=section('Project structure and heavy files',r.hygiene.length+r.heavy.length,
    r.hygiene.map(x=>`<div class="item"><span class="badge mid">note</span>${esc(x)}</div>`).join('')+
    r.heavy.map(a=>`<div class="item"><span class="badge lo">${(a.size/1024/1024).toFixed(1)} MB</span><span class="loc">${esc(a.path)}</span></div>`).join(''),false,'lo');
@@ -573,6 +582,7 @@ function buildPrompt(r,scope){
   add('High-complexity functions',r.complex,c=>"- "+c.name+"() "+c.branches+" branches, "+c.lines+" lines: "+c.path);
   add('Performance and runtime',r.perf,x=>"- "+x.path+": "+x.text);
   add('SEO, accessibility and web security',r.web,x=>"- "+x.path+": "+x.text);
+  add('Whitespace around slash',r.slashSpace,x=>"- "+x.path+" line "+x.line+": "+x.text+" => fix: .replace(/\\s*\\/\\s*/g,'/').trim()");
   add('Project structure',r.hygiene,x=>'- '+x);
  }
  t+="\n## REQUIRED COMPLETION REPORT\n1. Table of changed files: file | change | reason\n2. Verification: command executed | actual result\n3. Items not resolved, with a specific reason\n4. Remaining risks that require my decision\n";
@@ -599,6 +609,7 @@ function report(r){
  list('Fully identical files',r.same,v=>'- '+v.join(' = '));
  list('Dependencies with no recorded usage',r.unusedDeps,d=>'- '+d);
  list('Undeclared dependencies',r.missingDeps,d=>'- '+d);
+ list('Whitespace around slash',r.slashSpace,s=>'- '+s.path+':'+s.line+' -> '+s.text);
  list('Project hygiene',r.hygiene,x=>'- '+x);
 
  md+="## AI refactor prompt\n\nCopy everything below into your AI tool together with this report.\n\n```text\n"
@@ -631,6 +642,46 @@ $('#btnExport').onclick=()=>{
  setTimeout(()=>URL.revokeObjectURL(url),4000);
  status('Report exported: vibecode-doctor-report.md');
 };
+
+/* Export the original file(s) with whitespace around slashes removed.
+   One file: same file name. Many files: ZIP keeping original paths. */
+const cleanSlash=t=>t.replace(/(\S)[ \t]+\/[ \t]+(\S)/g,'$1/$2');
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(const x of b)c=CRC_T[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStored(entries){
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ for(const e of entries){
+  const name=enc.encode(e.path),data=enc.encode(e.text),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+  h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+  h.setUint16(26,name.length,true);
+  parts.push(new Uint8Array(h.buffer),name,data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+  c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+  c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),name);
+  off+=30+name.length+data.length;
+ }
+ const cdSize=central.reduce((a,p)=>a+p.length,0);
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+ end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+ return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+}
+$('#btnFixed').onclick=()=>{
+ if(!LAST_FILES.length)return;
+ const cleaned=LAST_FILES.map(f=>({path:f.path,text:cleanSlash(f.text)}));
+ const changed=cleaned.filter((f,i)=>f.text!==LAST_FILES[i].text).length;
+ let blob,name;
+ if(cleaned.length===1){blob=new Blob([cleaned[0].text],{type:'text/plain;charset=utf-8'});name=cleaned[0].path.split('/').pop()}
+ else{blob=zipStored(cleaned);name='vibecode-doctor-cleaned.zip'}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+ status('Exported cleaned file: '+name+' ('+changed+' file(s) changed)');
+};
 $('#btnCopy').onclick=async()=>{await navigator.clipboard.writeText(buildPrompt(R,'all'));$('#btnCopy').textContent='Copied';setTimeout(()=>$('#btnCopy').textContent='Copy analysis',1600)};
 $('#btnSample').onclick=()=>{const mk=(path,text)=>({path,text,lines:text.split('\n')});
  const shared=`function formatMoney(n){\n if(!n) return '$0';\n const s=String(Math.round(n));\n return s.replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' USD';\n}\nfunction showToast(msg){\n const el=document.createElement('div');\n el.textContent=msg;\n document.body.appendChild(el);\n}`;
@@ -638,7 +689,7 @@ $('#btnSample').onclick=()=>{const mk=(path,text)=>({path,text,lines:text.split(
  mk('src/register.js',shared),mk('src/old.js','function cu(){return 1}'),
  mk('src/style.css','.btn{color:red}\n.card{padding:10px}\n.btn{color:blue!important}\n.khong-dung{color:green}'),
  mk('src/index.js',"import './login.js';\nimport './register.js';\nimport './style.css';\nconst apiKey='sk-1234567890abcdefghij';\ntry{x()}catch(e){}")];
- R=analyze(files,files.map(f=>({path:f.path,size:f.text.length})),[]);render(R);$('#btnExport').disabled=$('#btnCopy').disabled=false};
+ LAST_FILES=files;R=analyze(files,files.map(f=>({path:f.path,size:f.text.length})),[]);render(R);$('#btnExport').disabled=$('#btnCopy').disabled=$('#btnFixed').disabled=false};
 
 /* ---------------------------------------------------------------
  * Template Guard
